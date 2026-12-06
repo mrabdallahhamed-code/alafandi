@@ -109,6 +109,7 @@ async function landing(){
    <div class="step"><div class="num">٣</div><b>استقبل الاهتمام</b><p>يصلك طلب من المهتم، فتقبل التواصل أو تعتذر بضغطة.</p></div>
    <div class="step"><div class="num">٤</div><b>تواصل مباشرة</b><p>بعد القبول تظهر بيانات التواصل، وتُتمّ أي صفقة خارج المنصة عبر المختصين.</p></div>
   </div></div></section>
+ <section class="band"><div class="wrap"><div class="cta" style="background:linear-gradient(120deg,#9a7838,#c9a45c)"><div><h2>مشروعك الناشئ يحتاج أكثر من إعلان؟</h2><p style="color:#fff8e8">حاضنة الأفندي الافتراضية ترافقك من الفكرة حتى العرض على المستثمرين.</p></div><a class="btn n" href="#incubator">تعرّف على الحاضنة</a></div></div></section>
  ${S.role==='guest'?`<section class="band"><div class="wrap"><div class="cta"><div><h2>ابدأ الآن مجاناً</h2><p>سجّل كصاحب منشأة لتعرض فرصتك، أو كمستثمر لتتابع الفرص.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn g" href="#signup">إنشاء حساب</a><a class="btn w" href="#login">لدي حساب</a></div></div></div></section>`:''}`;
 }
 
@@ -362,9 +363,9 @@ async function requests(){
 }
 
 /* ===== المشرف ===== */
-let CNT={p:0,r:0};
-async function counts(){const [a,b]=await Promise.all([sb.from('afandi_opps').select('id',{count:'exact',head:true}).eq('status','pending'),sb.from('afandi_reports').select('id',{count:'exact',head:true}).eq('status','open')]);CNT={p:a.count||0,r:b.count||0}}
-const alay=(k,h)=>{app.innerHTML=`<div class="wrap alay"><aside class="aside"><div class="ttl">لوحة الإدارة</div>${[['home','نظرة عامة','grid',0],['review','مراجعة الفرص','clock',CNT.p],['reports','البلاغات','flag',CNT.r],['explore','عرض السوق','search',0]].map(([h,l,i,n])=>`<a href="#${h}" class="${k===h?'on':''}">${IC[i]}${l}${n?`<span class="cnt">${n}</span>`:''}</a>`).join('')}</aside><div>${h}</div></div>`};
+let CNT={p:0,r:0,i:0};
+async function counts(){const [a,b,c]=await Promise.all([sb.from('afandi_opps').select('id',{count:'exact',head:true}).eq('status','pending'),sb.from('afandi_reports').select('id',{count:'exact',head:true}).eq('status','open'),sb.from('afandi_incub').select('id',{count:'exact',head:true}).eq('status','pending')]);CNT={p:a.count||0,r:b.count||0,i:c.count||0}}
+const alay=(k,h)=>{app.innerHTML=`<div class="wrap alay"><aside class="aside"><div class="ttl">لوحة الإدارة</div>${[['home','نظرة عامة','grid',0],['review','مراجعة الفرص','clock',CNT.p],['reports','البلاغات','flag',CNT.r],['incubation','الحاضنة','rocket',CNT.i],['explore','عرض السوق','search',0]].map(([h,l,i,n])=>`<a href="#${h}" class="${k===h?'on':''}">${IC[i]}${l}${n?`<span class="cnt">${n}</span>`:''}</a>`).join('')}</aside><div>${h}</div></div>`};
 const revItem=o=>`<div class="item"><span class="ico">${ic(o.type)}</span><div class="main"><h4><a href="#opp-${o.id}">${esc(o.title)}</a></h4><p>${esc(o.summary)}</p><div class="meta"><span class="badge gd">${esc(o.type)}</span><span class="badge">${esc(LF[o.lf])}</span>${needConv(o.lf,o.type)?'<span class="badge v">موافق على التحول لشركة</span>':''}<span>${esc(o.city)} · ${fmt(o.created_at)}</span></div></div><div class="acts"><button class="btn okb s" data-ok="${o.id}">${IC.check} اعتماد ونشر</button><button class="btn badb s" data-no="${o.id}">رفض</button></div></div>`;
 async function adminHome(){
  await counts();
@@ -398,15 +399,67 @@ function rejectModal(id){
  $('#rjF').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('afandi_opps').update({status:'rejected',reject_note:$('#rjN').value.trim()}).eq('id',id);if(error)return toast(msgOf(error));closeModal();toast('رُفضت الفرصة');route()};
 }
 
+
+/* ===== الحاضنة ===== */
+const PH=['القبول والتهيئة','الإرشاد وبناء النموذج','الجاهزية للعرض','العرض على المستثمرين'];
+const INS={pending:['قيد التقييم','gd'],accepted:['محتضَن','v'],rejected:['معتذر عنه','bad'],graduated:['تخرّج','bl']};
+const SERV=[['grid','إرشاد متخصص','جلسات عن بعد مع مرشدين في الإدارة والمالية والتقنية.'],['list','برامج وورش افتراضية','لبناء نموذج العمل والتحقق من السوق.'],['star','الجاهزية للعرض','تجهيز الملف التعريفي وعرض المشروع أمام المستثمرين.'],['hand','ربط بالمستثمرين والشركاء','عرض المشاريع الجاهزة على مستثمري الأفندي.'],['tools','خدمات شركاء','محاسبة وقانون وتأسيس عبر مقدمي خدمات معتمدين.'],['shield','بلا مقر','الحاضنة افتراضية بالكامل، تعمل معك من أي مدينة.']];
+async function incubator(){
+ let mine=[];
+ if(S.user&&S.role!=='admin'){const {data}=await sb.from('afandi_incub').select('*').eq('applicant',S.user.id).order('created_at',{ascending:false});mine=data||[]}
+ app.innerHTML=`<div class="wrap"><section class="hero" style="padding-bottom:30px"><div class="hgrid"><div><span class="badge gd">حاضنة أعمال افتراضية</span>
+  <h1 style="font-size:clamp(32px,4.4vw,52px);margin:14px 0 10px">حاضنة الأفندي</h1>
+  <p class="lead">نحتضن المشاريع الناشئة والمنزلية عن بعد: إرشاد، وبرامج، وجاهزية للعرض، ثم ربط مباشر بالمستثمرين والشركاء في سوق الأفندي.</p>
+  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g" data-apply="1">قدّم على الاحتضان</button></div></div>
+  <div class="panel"><h3>رحلة المحتضَن</h3>${PH.map((x,i)=>`<div class="mini" style="cursor:default"><span class="ico gd" style="font-weight:700">${i+1}</span><span style="flex:1"><b>${x}</b></span></div>`).join('')}</div></div></section>
+ ${mine.length?`<div class="sh"><div><h2>طلباتي في الحاضنة</h2></div></div><div class="list" style="margin-bottom:30px">${mine.map(a=>`<div class="item"><span class="ico gd">${IC.rocket}</span><div class="main"><h4>${esc(a.name)}</h4><div class="meta"><span class="badge ${INS[a.status][1]}">${INS[a.status][0]}</span>${a.status==='accepted'?`<span class="badge bl">المرحلة ${a.phase+1} من 4: ${PH[a.phase]}</span>`:''}<span>${fmt(a.created_at)}</span></div>${a.mentor?`<p style="margin-top:6px">المرشد: ${esc(a.mentor)}</p>`:''}${a.next_step?`<p>الخطوة التالية: ${esc(a.next_step)}</p>`:''}${a.admin_note?`<p>ملاحظة الحاضنة: ${esc(a.admin_note)}</p>`:''}</div></div>`).join('')}</div>`:''}
+ <div class="sh"><div><h2>ماذا تقدم الحاضنة؟</h2><p>خدمات افتراضية بالكامل.</p></div></div>
+ <div class="cards">${SERV.map(([i,t,d])=>`<div class="box" style="margin:0"><span class="ico">${IC[i]}</span><b style="display:block;margin:12px 0 4px">${t}</b><p style="margin:0;color:var(--mut);font-size:14px">${d}</p></div>`).join('')}</div>
+ <p class="note" style="margin-top:30px">تستقبل الحاضنة الشركات ذات المسؤولية المحدودة والمؤسسات الفردية وشركات التوصية البسيطة والتضامن والمشاريع غير المسجلة بعد، ولا تستقبل الشركات المساهمة. الأفندي لا يتلقى أموالاً ولا ينفّذ صفقات، وأي عرض لحصص أو استثمار يخضع لأنظمة الجهات المختصة.</p></div>`;
+}
+function applyModal(){
+ if(!S.user){toast('سجّل الدخول أولاً للتقديم على الحاضنة');location.hash='login';return}
+ if(S.role==='admin')return toast('أنت مشرف — الطلبات تصلك في لوحة الحاضنة');
+ $('#mbox').innerHTML=`<h3>طلب الانضمام إلى الحاضنة</h3><p style="color:var(--mut);font-size:14px;margin:0 0 6px">يقيّم فريق الحاضنة طلبك، ويصلك الرد في صفحة الحاضنة.</p>
+ <form id="apF"><label class="l" for="aN">اسم المشروع</label><input id="aN" required minlength="3" maxlength="120">
+ <div class="g2"><div><label class="l" for="aS">القطاع</label><select id="aS">${SECTORS.map(x=>`<option>${x}</option>`).join('')}</select></div><div><label class="l" for="aG">المرحلة</label><select id="aG">${STAGES.map(x=>`<option>${x}</option>`).join('')}</select></div></div>
+ <label class="l" for="aL">الشكل القانوني</label><select id="aL">${LF.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select>
+ <label class="check" id="aCw" style="display:none"><input type="checkbox" id="aC"> أوافق على تأسيس شركة عند دخول شريك أو مستثمر خلال الاحتضان.</label>
+ <label class="l" for="aD">ماذا تحتاج من الحاضنة؟</label><textarea id="aD" required minlength="5" maxlength="1000" placeholder="إرشاد، شريك، جاهزية للعرض، ربط بمستثمرين..."></textarea>
+ <label class="check"><input type="checkbox" required> أوافق على مشاركة بيانات المشروع مع فريق الحاضنة لتقييم الطلب.</label>
+ <div class="wnav"><button class="btn o" type="button" data-close>إلغاء</button><button class="btn p" type="submit">إرسال الطلب</button></div></form>`;
+ $('#modal').classList.add('on');$('#aN').focus();
+ const tg=()=>{const on=IND.includes(+$('#aL').value);$('#aCw').style.display=on?'flex':'none';$('#aC').required=on};$('#aL').onchange=tg;tg();
+ $('#apF').onsubmit=async e=>{e.preventDefault();const b=e.submitter;busy(b,1);
+  const {error}=await sb.from('afandi_incub').insert({name:$('#aN').value.trim(),sector:$('#aS').value,stage:$('#aG').value,lf:+$('#aL').value,conv:$('#aC').checked,need:$('#aD').value.trim()});busy(b,0);
+  if(error)return toast(msgOf(error));closeModal();toast('وصل طلبك إلى فريق الحاضنة');if(location.hash==='#incubator')route();else location.hash='incubator'};
+}
+async function incubation(){
+ await counts();
+ const {data}=await sb.from('afandi_incub').select('*').order('created_at',{ascending:false});const A=data||[];
+ const pend=A.filter(a=>a.status==='pending'),coh=A.filter(a=>a.status==='accepted');
+ alay('incubation',`<section class="phead" style="padding-top:0"><h1>الحاضنة</h1><p>طلبات الاحتضان ومتابعة المحتضَنين.</p></section>
+ <div class="stats" style="margin-top:16px">${stat('mail','طلبات جديدة',pend.length,1)}${stat('rocket','محتضَنون',coh.length)}${stat('star','جاهزون للعرض',coh.filter(c=>c.phase>=2).length)}${stat('check','تخرّجوا',A.filter(a=>a.status==='graduated').length)}</div>
+ <div class="sh"><h2 style="font-size:22px">طلبات جديدة</h2></div>
+ <div class="list">${pend.length?pend.map(a=>`<div class="item"><span class="ico gd">${IC.rocket}</span><div class="main"><h4>${esc(a.name)}</h4><p style="white-space:pre-line">${esc(a.need)}</p><div class="meta"><span class="badge">${esc(a.sector)}</span><span class="badge">${esc(LF[a.lf])}</span><span>${esc(a.stage)} · ${fmt(a.created_at)}</span></div></div><div class="acts"><button class="btn okb s" data-iok="${a.id}">${IC.check} قبول</button><button class="btn badb s" data-ino="${a.id}">اعتذار</button></div></div>`).join(''):empty('لا توجد طلبات جديدة')}</div>
+ <div class="sh" style="margin-top:30px"><h2 style="font-size:22px">المحتضَنون</h2></div>
+ <div class="list">${coh.length?coh.map(c=>`<div class="item"><span class="ico">${IC.rocket}</span><div class="main"><h4>${esc(c.name)}</h4><div class="meta"><span class="badge bl">المرحلة ${c.phase+1} من 4: ${PH[c.phase]}</span><span>المرشد: ${esc(c.mentor||'لم يُحدَّد')}</span></div><p style="margin-top:6px">التالي: ${esc(c.next_step||'—')}</p></div><div class="acts"><button class="btn o s" data-iedit="${c.id}">تحديث المتابعة</button>${c.phase<3?`<button class="btn p s" data-iadv="${c.id}|${c.phase+1}">المرحلة التالية</button>`:`<button class="btn okb s" data-igrad="${c.id}">تخرّج</button>`}</div></div>`).join(''):empty('لا يوجد محتضَنون بعد')}</div>`);
+}
+function incEditModal(id){
+ sb.from('afandi_incub').select('*').eq('id',id).single().then(({data:a})=>{
+ $('#mbox').innerHTML=`<h3>متابعة: ${esc(a.name)}</h3><form id="ieF"><label class="l" for="eM">المرشد</label><input id="eM" maxlength="120" value="${esc(a.mentor||'')}"><label class="l" for="eN">الخطوة التالية</label><input id="eN" maxlength="200" value="${esc(a.next_step||'')}"><label class="l" for="eX">ملاحظة تظهر لصاحب المشروع</label><textarea id="eX" maxlength="1000">${esc(a.admin_note||'')}</textarea><div class="wnav"><button class="btn o" type="button" data-close>إلغاء</button><button class="btn p" type="submit">حفظ</button></div></form>`;
+ $('#modal').classList.add('on');
+ $('#ieF').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('afandi_incub').update({mentor:$('#eM').value.trim()||null,next_step:$('#eN').value.trim()||null,admin_note:$('#eX').value.trim()||null}).eq('id',id);if(error)return toast(msgOf(error));closeModal();toast('حُفظت المتابعة');route()}})}
+
 /* ===== التنقل ===== */
 const NAV={
- guest:[['home','الرئيسية','home'],['explore','اكتشف الفرص','search'],['login','الدخول','login']],
- owner:[['home','لوحتي','building'],['my-opps','فرصي','list'],['inbox','الطلبات الواردة','mail'],['publish','أضف فرصة','plus'],['explore','السوق','search']],
- investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['saved','المفضلة','heart'],['requests','طلباتي','mail']],
- admin:[['home','نظرة عامة','grid'],['review','المراجعة','clock'],['reports','البلاغات','flag'],['explore','السوق','search']],
+ guest:[['home','الرئيسية','home'],['explore','اكتشف الفرص','search'],['incubator','الحاضنة','rocket'],['login','الدخول','login']],
+ owner:[['home','لوحتي','building'],['my-opps','فرصي','list'],['inbox','الطلبات الواردة','mail'],['publish','أضف فرصة','plus'],['incubator','الحاضنة','rocket']],
+ investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الحاضنة','rocket']],
+ admin:[['home','نظرة عامة','grid'],['review','المراجعة','clock'],['incubation','الحاضنة','rocket'],['reports','البلاغات','flag'],['explore','السوق','search']],
  new:[['home','إكمال الملف','home'],['explore','اكتشف الفرص','search']]
 };
-const PAGES={guest:{home:landing},owner:{home:ownerHome,'my-opps':myOpps,inbox,publish},investor:{home:invHome,saved,requests},admin:{home:adminHome,review,reports},new:{home:completeProfile}};
+const PAGES={guest:{home:landing},owner:{home:ownerHome,'my-opps':myOpps,inbox,publish},investor:{home:invHome,saved,requests},admin:{home:adminHome,review,reports,incubation},new:{home:completeProfile}};
 const LABEL={owner:'صاحب منشأة',investor:'مستثمر',admin:'إدارة الأفندي',new:'حساب جديد'};
 function chrome(h){
  const R=S.role,items=NAV[R];
@@ -417,7 +470,7 @@ function chrome(h){
   <div class="umenu" id="umenu"><div style="padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px;color:var(--mut);direction:ltr;text-align:right">${esc(S.user.email)}</div>
   <button data-act="apps">${IC.apps} منصات إتقان</button><button data-act="out" style="color:var(--bad)">${IC.out} تسجيل الخروج</button></div></div>`;
 }
-const ROLE_OF={'my-opps':'owner',inbox:'owner',publish:'owner',saved:'investor',requests:'investor',review:'admin',reports:'admin'};
+const ROLE_OF={'my-opps':'owner',inbox:'owner',publish:'owner',saved:'investor',requests:'investor',review:'admin',reports:'admin',incubation:'admin'};
 async function route(){
  const h=location.hash.slice(1)||'home';
  chrome(h);closeModal();
@@ -425,6 +478,7 @@ async function route(){
  try{
   if(h.startsWith('opp-'))await detail(+h.slice(4));
   else if(h==='explore')await explore();
+  else if(h==='incubator')await incubator();
   else if(['login','signup','forgot','reset'].includes(h))authPage(h);
   else if(PAGES[R][h])await PAGES[R][h]();
   else if(ROLE_OF[h]&&R==='guest')authPage('login');
@@ -445,6 +499,12 @@ document.addEventListener('click',async e=>{
  if(x=T('[data-fav]')){e.stopPropagation();const id=+x.dataset.fav,on=S.fav.has(id);
   const {error}=on?await sb.from('afandi_favs').delete().eq('opp_id',id).eq('user_id',S.user.id):await sb.from('afandi_favs').insert({opp_id:id});
   if(error)return toast(msgOf(error));on?S.fav.delete(id):S.fav.add(id);toast(on?'أُزيلت من المفضلة':'حُفظت في المفضلة');route();return}
+ if(x=T('[data-apply]')){applyModal();return}
+ if(x=T('[data-iok]')){const {error}=await sb.from('afandi_incub').update({status:'accepted',next_step:'جلسة تعارف وتحديد الأهداف'}).eq('id',x.dataset.iok);if(error)return toast(msgOf(error));toast('قُبل المشروع في الحاضنة');route();return}
+ if(x=T('[data-ino]')){const {error}=await sb.from('afandi_incub').update({status:'rejected'}).eq('id',x.dataset.ino);if(error)return toast(msgOf(error));toast('سُجّل الاعتذار');route();return}
+ if(x=T('[data-iadv]')){const [id,ph]=x.dataset.iadv.split('|');const {error}=await sb.from('afandi_incub').update({phase:+ph,next_step:['','ورشة بناء نموذج العمل','تجهيز عرض المشروع','لقاء المستثمرين'][+ph]}).eq('id',id);if(error)return toast(msgOf(error));toast('انتقل المشروع إلى: '+PH[+ph]);route();return}
+ if(x=T('[data-igrad]')){const {error}=await sb.from('afandi_incub').update({status:'graduated'}).eq('id',x.dataset.igrad);if(error)return toast(msgOf(error));toast('تخرّج المشروع من الحاضنة');route();return}
+ if(x=T('[data-iedit]')){incEditModal(+x.dataset.iedit);return}
  if(x=T('[data-edit]')){startEdit(+x.dataset.edit);return}
  if(x=T('[data-st]')){const [id,st]=x.dataset.st.split('|');const {error}=await sb.from('afandi_opps').update({status:st}).eq('id',id);if(error)return toast(msgOf(error));toast({paused:'أُوقفت الفرصة مؤقتاً',published:'أُعيد نشر الفرصة',closed:'أُغلقت الفرصة'}[st]);route();return}
  if(x=T('[data-ist]')){const [id,st]=x.dataset.ist.split('|');const {error}=await sb.from('afandi_inquiries').update({status:st}).eq('id',id);if(error)return toast(msgOf(error));toast(st==='مقبول للتواصل'?'قُبل التواصل — تظهر الآن بياناتك المقيدة للمهتم':'سُجّل اعتذارك');route();return}
