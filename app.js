@@ -461,44 +461,36 @@ const DEMO_COH=[
 function partners(){
  const by=[0,1,2,3].map(i=>DEMO_COH.filter(c=>c.ph===i).length);
  const bar=v=>`<div style="height:8px;background:var(--soft);border-radius:6px;overflow:hidden"><div style="width:${v}%;height:100%;background:${v>=70?'var(--ok)':v>=50?'var(--gold)':'var(--blue)'}"></div></div>`;
+ const wa=`https://wa.me/966569051686?text=${encodeURIComponent('مرحباً، أرغب في أن تكون حاضنتنا شريك احتضان في سوق الأفندي')}`;
  app.innerHTML=`<div class="wrap">
  <section class="hero" style="padding-bottom:26px"><div class="hgrid"><div>
   <span class="badge gd">لحاضنات ومسرّعات الأعمال</span>
-  <h1 style="font-size:clamp(30px,4.2vw,50px);margin:14px 0 10px">شركاء نجاح: حاضنتك والأفندي</h1>
-  <p class="lead">الأفندي لا ينافس الحاضنات، بل يكمّلها: حاضنتك تحتضن، والأفندي يجلب لها المشاريع ويعرض خرّيجيها على المستثمرين. أكبر تحدٍّ لأي حاضنة هو ما بعد الاحتضان: أين يجد المشروع المتخرّج شريكه أو مستثمره؟ الأفندي يعطي حاضنتك مساراً خاصاً بها داخل سوق فيه مستثمرون وأصحاب منشآت يبحثون عن فرص، فتدير محتضَنيك عن بعد، وتعرضهم على المستثمرين بضغطة.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn g" href="#partner-demo">شاهدي اللوحة التجريبية</a><a class="btn w" href="https://wa.me/966569051686?text=${encodeURIComponent('مرحباً، أرغب في الشراكة بين حاضنتنا وسوق الأفندي')}" target="_blank" rel="noopener">تواصلي معنا</a></div></div>
-  <div class="panel"><h3>ما تحصل عليه حاضنتك</h3>${[
-   ['grid','مسار باسم حاضنتك','صفحة وشعار ومحتضَنون يظهرون تحت اسمك.'],
-   ['rocket','إدارة الاحتضان عن بعد','طلبات، ومراحل، ومرشدون، وخطوات تالية لكل مشروع.'],
-   ['hand','عرض على المستثمرين','المشروع الجاهز يُنشر فرصةً في السوق ويستقبل اهتمام المستثمرين.'],
-   ['building','مشاريع تصلك من السوق','طلبات الاحتضان التي تصل الأفندي تُحال إلى الحاضنات الشريكة.'],
-   ['star','تقرير أثر جاهز','أرقام حاضنتك للجهات الداعمة والممولة دون إعداد يدوي.']
+  <h1 style="font-size:clamp(30px,4.2vw,50px);margin:14px 0 10px">سوق الأفندي يحيل مشاريعه إلى حاضنتك</h1>
+  <p class="lead">الأفندي سوق سعودي للفرص والشراكات: أصحاب شركات ومشاريع يعرضون فرص البيع والشراكة والاستثمار، ومستثمرون يبحثون عنها. وكثير من هذه المشاريع ليست جاهزة بعد للمستثمر، وتحتاج احتضاناً أولاً. هنا يأتي دور حاضنتك.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn g" href="${wa}" target="_blank" rel="noopener">كوني شريك احتضان</a><a class="btn w" href="#explore">تصفّحي السوق</a></div></div>
+  <div class="panel"><h3>ما الذي يجري في الأفندي؟</h3>${[
+   ['building','أصحاب منشآت','يعرضون شركاتهم ومشاريعهم للبيع أو للشراكة أو للاستثمار.'],
+   ['star','مستثمرون','يتصفحون الفرص ويرسلون اهتمامهم لأصحابها.'],
+   ['rocket','مشاريع في بدايتها','تطلب الاحتضان قبل أن تُعرض على المستثمرين.'],
+   ['shield','مراجعة قبل النشر','كل فرصة يراجعها فريق الأفندي قبل ظهورها.']
   ].map(([i,t,d])=>`<div class="mini" style="cursor:default"><span class="ico">${IC[i]}</span><span style="flex:1"><b>${t}</b><small style="display:block;color:var(--mut)">${d}</small></span></div>`).join('')}</div>
  </div></section>
 
- <div class="sh"><div><h2>لماذا تشترك حاضنتك مع الأفندي؟</h2></div></div>
- <div class="cards">${[
-  ['search','قناة مستثمرين بلا تكلفة تسويق','بدل البحث عن مستثمر لكل مشروع، يصل مشروعك الجاهز إلى المستثمرين المسجّلين في السوق.'],
-  ['building','تدفّق مشاريع جديدة','أصحاب المشاريع في الأفندي يكتشفون حاضنتك ويتقدمون لها مباشرة.'],
-  ['shield','امتداد لحاضنتك خارج مدينتك','مقرّك يخدم مشاريع مدينتك، والأفندي يفتح لحاضنتك مشاريع ومستثمرين من كل مدن المملكة عن بعد.'],
-  ['list','كل شيء موثّق','مراحل كل مشروع، وملاحظات المرشدين، واهتمامات المستثمرين، في سجل واحد.'],
-  ['star','يوم عرض افتراضي','دفعة كاملة من مشاريعك تُعرض على المستثمرين في وقت واحد داخل السوق.'],
-  ['tools','منظومة إتقان لمحتضَنيك','دراسات الجدوى، والتأسيس، والحوكمة، والأنظمة، والتحصيل، من منصات إتقان بعروض خاصة.']
- ].map(([i,t,d])=>`<div class="box" style="margin:0"><span class="ico">${IC[i]}</span><b style="display:block;margin:12px 0 4px">${t}</b><p style="margin:0;color:var(--mut);font-size:14px">${d}</p></div>`).join('')}</div>
+ <div class="sh"><div><h2>كيف تصل المشاريع إلى حاضنتك؟</h2><p>قسم الاحتضان في الأفندي يعمل مع الحاضنات الشريكة.</p></div></div>
+ <div class="box"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">${[
+  ['يتقدّم المشروع','صاحب المشروع يطلب الاحتضان من قسم الاحتضان في الأفندي.'],
+  ['يُحال إلى حاضنتك','نحيل الطلب إلى الحاضنة الشريكة المناسبة لقطاعه ومدينته.'],
+  ['تحتضنينه','حاضنتك تتولى الإرشاد والبرامج والجاهزية، بشروطها ورسومها.'],
+  ['يعود للسوق جاهزاً','المشروع المتخرّج يُعرض على مستثمري الأفندي باسم حاضنتك.']
+ ].map(([t,d],i)=>`<div style="background:var(--soft);border-radius:14px;padding:16px"><span class="ico gd" style="font-weight:700">${i+1}</span><b style="display:block;margin:10px 0 4px">${t}</b><small style="color:var(--mut)">${d}</small></div>`).join('')}</div></div>
 
- <section style="margin-top:40px">
- <div class="sh"><div><h2>خدمات إتقان لحاضنتك ومحتضَنيها</h2><p>الأفندي من إتقان لخدمات الأعمال، ومعه منظومة منصات تخدم المشروع في كل مرحلة، بعروض خاصة يُتفق عليها مع كل حاضنة شريكة.</p></div></div>
- <div class="cards">${[
-  ['star','متجر إتقان','دراسات الجدوى وخطط العمل والاستشارات الإدارية للمشاريع قبل عرضها على المستثمرين.','https://store.itqanbs.sa'],
-  ['building','مبتدأ','تأسيس الشركات وتحويل المؤسسة الفردية إلى شركة عند دخول شريك أو مستثمر.','https://start.itqanbs.sa'],
-  ['shield','حوكم','الحوكمة والامتثال وتنظيم مجلس الإدارة والشركاء بعد الاستثمار.','https://hwkm.net'],
-  ['grid','محور','نظام ERP سعودي لإدارة الحسابات والعمليات حين يكبر المشروع.','https://itqanbs.sa/mehwar/'],
-  ['list','صمّام','متابعة طلبات العملاء وخدمتهم باحترافية من اليوم الأول.','https://simam.itqanbs.sa'],
-  ['hand','استرداد','تحصيل مستحقات المشروع المتأخرة عبر مكاتب تحصيل معتمدة.','https://estirdad.itqanbs.sa'],
-  ['rocket','ركن','سوق للأسر المنتجة والعمل الحر، لمحتضَني المشاريع المنزلية.','https://rukn.itqanbs.sa']
- ].map(([i,t,d,u])=>`<a class="box" style="margin:0;display:block;color:inherit;text-decoration:none" href="${u}" target="_blank" rel="noopener"><span class="ico">${IC[i]}</span><b style="display:block;margin:12px 0 4px">${t}</b><p style="margin:0;color:var(--mut);font-size:14px">${d}</p></a>`).join('')}</div>
- <p style="color:var(--mut);margin-top:14px">والحاضنة نفسها تستفيد أيضاً: حوكم لتنظيم حوكمتها، وصمّام لمتابعة طلبات روّادها، ومتجر إتقان لدراسات برامجها.</p>
- </section>
+ <div class="sh" style="margin-top:30px"><div><h2>ماذا تكسب حاضنتك؟</h2></div></div>
+ <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${[
+  ['building','مشاريع جديدة دون تسويق','طلبات الاحتضان التي تصل الأفندي تُحال إلى حاضنتك.'],
+  ['hand','مخرج لخرّيجيك','مشاريعك الجاهزة تُعرض على مستثمري الأفندي وتستقبل اهتمامهم.'],
+  ['star','ظهور باسم حاضنتك','المشاريع المتخرّجة تُعرض في السوق مع اسم الحاضنة التي احتضنتها.'],
+  ['list','متابعة موثّقة','مراحل كل مشروع وملاحظات المرشدين واهتمامات المستثمرين في لوحة واحدة.']
+ ].map(([i,t,d])=>`<div class="box" style="margin:0"><span class="ico">${IC[i]}</span><b style="display:block;margin:12px 0 4px">${t}</b><p style="margin:0;color:var(--mut);font-size:14px">${d}</p></div>`).join('')}</div>
 
  <section id="partner-demo" style="margin-top:40px">
  <div class="sh"><div><h2>لوحة الحاضنة — نسخة تجريبية</h2><p>هكذا ترين دفعتك داخل الأفندي.</p></div><span class="badge gd">بيانات توضيحية للعرض فقط</span></div>
@@ -508,7 +500,7 @@ function partners(){
  <div class="box" style="margin-top:18px"><b>تقرير الأثر الشهري</b><p style="color:var(--mut);margin:6px 0 0">يُولَّد تلقائياً من بيانات الدفعة: عدد المحتضَنين، وتقدّمهم بين المراحل، واهتمامات المستثمرين، والمشاريع التي تحوّلت إلى شراكة أو استثمار. جاهز لتقديمه للجهات الداعمة.</p></div>
  </section>
 
- <div class="box" style="margin-top:30px;text-align:center"><h2 style="margin:0 0 8px">لنبدأ بدفعة تجريبية</h2><p style="color:var(--mut);margin:0 0 16px">نفتح لحاضنتك مسارها في الأفندي، ونضيف أول دفعة من مشاريعك، ونتابع النتائج معاً.</p><a class="btn g" href="https://wa.me/966569051686?text=${encodeURIComponent('مرحباً، أرغب في الشراكة بين حاضنتنا وسوق الأفندي')}" target="_blank" rel="noopener">تواصلي معنا</a></div>
+ <div class="box" style="margin-top:30px;text-align:center"><h2 style="margin:0 0 8px">لنبدأ بالمشاريع الأولى</h2><p style="color:var(--mut);margin:0 0 16px">نضيف حاضنتك شريكَ احتضان في الأفندي، ونحيل إليها أول طلبات الاحتضان، ونتابع النتائج معاً.</p><a class="btn g" href="${wa}" target="_blank" rel="noopener">كوني شريك احتضان</a></div>
  <p class="note" style="margin-top:22px">الأفندي منصة ربط واكتشاف، لا تستلم أموالاً ولا تنفّذ صفقات ولا تقدّم توصيات استثمارية، وأي عرض لحصص أو استثمار يخضع لأنظمة الجهات المختصة.</p>
  </div>`;
 }
