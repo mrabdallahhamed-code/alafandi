@@ -185,3 +185,6 @@ body{padding-bottom:70px}.toast{bottom:86px}}
 
 /* محاذاة طبيعية بلا تمطيط */
 body,p,li,dd,.lead,.card p,.item p{text-align:start!important;text-justify:none!important}
+
+.souq{font-family:"Reem Kufi",serif;font-weight:600;color:#fff;font-size:22px;line-height:1;letter-spacing:.02em}
+.souq.big{color:var(--navy);font-size:clamp(40px,6vw,72px)}

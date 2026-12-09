@@ -93,7 +93,7 @@ const mini=o=>`<div class="mini" data-go="opp-${o.id}"><span class="ico">${ic(o.
 async function landing(){
  const p=await pubOpps();
  app.innerHTML=`<section class="hero"><div class="wrap hgrid">
-  <div><h1 style="margin:0"><span class="plate">${WM}</span></h1><div class="tagl">سوق الأفندي للفرص والشراكات</div>
+  <div><h1 style="margin:0;display:flex;align-items:center;gap:.28em;flex-wrap:nowrap"><span class="souq big">سوق</span><span class="plate">${WM}</span></h1><div class="tagl">للفرص والشراكات</div>
    <p class="lead">اكتشف الشركات والمشاريع والفرص التجارية في المملكة، وتواصل مع أصحابها، وافتح آفاقاً جديدة للأعمال والشراكات.</p>
    <form class="hs" id="hs">${IC.search}<input id="hq" placeholder="ابحث عن نشاط، قطاع، أو مدينة..." aria-label="بحث"><button class="btn p">ابحث</button></form>
    <div class="qc"><button data-type="شراكة">ابحث عن شريك</button><button data-type="بيع وتخارج">شركات للبيع</button><button data-type="مشروع منزلي">أسر منتجة</button><button data-city="الرياض">فرص الرياض</button></div></div>
