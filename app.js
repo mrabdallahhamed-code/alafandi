@@ -402,20 +402,20 @@ function rejectModal(id){
 
 /* ===== الحاضنة ===== */
 const PH=['القبول والتهيئة','الإرشاد وبناء النموذج','الجاهزية للعرض','العرض على المستثمرين'];
-const INS={pending:['قيد التقييم','gd'],accepted:['محتضَن','v'],rejected:['معتذر عنه','bad'],graduated:['تخرّج','bl']};
-const SERV=[['grid','إرشاد متخصص','جلسات عن بعد مع مرشدين في الإدارة والمالية والتقنية.'],['list','برامج وورش افتراضية','لبناء نموذج العمل والتحقق من السوق.'],['star','الجاهزية للعرض','تجهيز الملف التعريفي وعرض المشروع أمام المستثمرين.'],['hand','ربط بالمستثمرين والشركاء','عرض المشاريع الجاهزة على مستثمري الأفندي.'],['tools','خدمات شركاء','محاسبة وقانون وتأسيس عبر مقدمي خدمات معتمدين.'],['shield','بلا مقر','الحاضنة افتراضية بالكامل، تعمل معك من أي مدينة.']];
+const INS={pending:['قيد التقييم مع الحاضنة الشريكة','gd'],accepted:['محتضَن','v'],rejected:['معتذر عنه','bad'],graduated:['تخرّج','bl']};
+const SERV=[['grid','إرشاد متخصص','جلسات عن بعد مع مرشدين في الإدارة والمالية والتقنية.'],['list','برامج وورش افتراضية','لبناء نموذج العمل والتحقق من السوق.'],['star','الجاهزية للعرض','تجهيز الملف التعريفي وعرض المشروع أمام المستثمرين.'],['hand','ربط بالمستثمرين والشركاء','عرض المشاريع الجاهزة على مستثمري الأفندي.'],['tools','خدمات شركاء','محاسبة وقانون وتأسيس عبر مقدمي خدمات معتمدين.'],['shield','حاضنات مرخّصة','نتعاون مع حاضنات أعمال حاصلة على ترخيص الجهات المختصة، حضورياً أو عن بعد.']];
 async function incubator(){
  let mine=[];
  if(S.user&&S.role!=='admin'){const {data}=await sb.from('afandi_incub').select('*').eq('applicant',S.user.id).order('created_at',{ascending:false});mine=data||[]}
- app.innerHTML=`<div class="wrap"><section class="hero" style="padding-bottom:30px"><div class="hgrid"><div><span class="badge gd">حاضنة أعمال افتراضية</span>
-  <h1 style="font-size:clamp(32px,4.4vw,52px);margin:14px 0 10px">حاضنة الأفندي</h1>
-  <p class="lead">نحتضن المشاريع الناشئة والمنزلية عن بعد: إرشاد، وبرامج، وجاهزية للعرض، ثم ربط مباشر بالمستثمرين والشركاء في سوق الأفندي.</p>
+ app.innerHTML=`<div class="wrap"><section class="hero" style="padding-bottom:30px"><div class="hgrid"><div><span class="badge gd">بالشراكة مع حاضنات أعمال مرخّصة</span>
+  <h1 style="font-size:clamp(32px,4.4vw,52px);margin:14px 0 10px">الاحتضان في الأفندي</h1>
+  <p class="lead">الأفندي لا يحتضن المشاريع بنفسه، بل يعمل شريكَ نجاح مع حاضنات أعمال مرخّصة: تقدّم طلبك هنا، فيُحال إلى حاضنة شريكة تتولى الإرشاد والبرامج والجاهزية، ثم يعود مشروعك إلى سوق الأفندي ليلتقي بالمستثمرين والشركاء.</p>
   <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g" data-apply="1">قدّم على الاحتضان</button><a class="btn w" href="#partners">لديك حاضنة أعمال؟ شاركنا</a></div></div>
   <div class="panel"><h3>رحلة المحتضَن</h3>${PH.map((x,i)=>`<div class="mini" style="cursor:default"><span class="ico gd" style="font-weight:700">${i+1}</span><span style="flex:1"><b>${x}</b></span></div>`).join('')}</div></div></section>
  ${mine.length?`<div class="sh"><div><h2>طلباتي في الحاضنة</h2></div></div><div class="list" style="margin-bottom:30px">${mine.map(a=>`<div class="item"><span class="ico gd">${IC.rocket}</span><div class="main"><h4>${esc(a.name)}</h4><div class="meta"><span class="badge ${INS[a.status][1]}">${INS[a.status][0]}</span>${a.status==='accepted'?`<span class="badge bl">المرحلة ${a.phase+1} من 4: ${PH[a.phase]}</span>`:''}<span>${fmt(a.created_at)}</span></div>${a.mentor?`<p style="margin-top:6px">المرشد: ${esc(a.mentor)}</p>`:''}${a.next_step?`<p>الخطوة التالية: ${esc(a.next_step)}</p>`:''}${a.admin_note?`<p>ملاحظة الحاضنة: ${esc(a.admin_note)}</p>`:''}</div></div>`).join('')}</div>`:''}
- <div class="sh"><div><h2>ماذا تقدم الحاضنة؟</h2><p>خدمات افتراضية بالكامل.</p></div></div>
+ <div class="sh"><div><h2>ماذا تحصل عليه؟</h2><p>الحاضنة الشريكة تحتضن، والأفندي يربطك بالمستثمرين.</p></div></div>
  <div class="cards">${SERV.map(([i,t,d])=>`<div class="box" style="margin:0"><span class="ico">${IC[i]}</span><b style="display:block;margin:12px 0 4px">${t}</b><p style="margin:0;color:var(--mut);font-size:14px">${d}</p></div>`).join('')}</div>
- <p class="note" style="margin-top:30px">تستقبل الحاضنة الشركات ذات المسؤولية المحدودة والمؤسسات الفردية وشركات التوصية البسيطة والتضامن والمشاريع غير المسجلة بعد، ولا تستقبل الشركات المساهمة. الأفندي لا يتلقى أموالاً ولا ينفّذ صفقات، وأي عرض لحصص أو استثمار يخضع لأنظمة الجهات المختصة.</p></div>`;
+ <p class="note" style="margin-top:30px">تستقبل الحاضنات الشريكة الشركات ذات المسؤولية المحدودة والمؤسسات الفردية وشركات التوصية البسيطة والتضامن والمشاريع غير المسجلة بعد، ولا تستقبل الشركات المساهمة. الأفندي لا يتلقى أموالاً ولا ينفّذ صفقات، وأي عرض لحصص أو استثمار يخضع لأنظمة الجهات المختصة.</p></div>`;
 }
 function applyModal(){
  if(!S.user){toast('سجّل الدخول أولاً للتقديم على الحاضنة');location.hash='login';return}
@@ -464,13 +464,14 @@ function partners(){
  app.innerHTML=`<div class="wrap">
  <section class="hero" style="padding-bottom:26px"><div class="hgrid"><div>
   <span class="badge gd">لحاضنات ومسرّعات الأعمال</span>
-  <h1 style="font-size:clamp(30px,4.2vw,50px);margin:14px 0 10px">حاضنتك، ومستثمرون جاهزون لمشاريعها</h1>
-  <p class="lead">أكبر تحدٍّ لأي حاضنة هو ما بعد الاحتضان: أين يجد المشروع المتخرّج شريكه أو مستثمره؟ الأفندي يعطي حاضنتك مساراً خاصاً بها داخل سوق فيه مستثمرون وأصحاب منشآت يبحثون عن فرص، فتدير محتضَنيك عن بعد، وتعرضهم على المستثمرين بضغطة.</p>
+  <h1 style="font-size:clamp(30px,4.2vw,50px);margin:14px 0 10px">شركاء نجاح: حاضنتك والأفندي</h1>
+  <p class="lead">الأفندي لا ينافس الحاضنات، بل يكمّلها: حاضنتك تحتضن، والأفندي يجلب لها المشاريع ويعرض خرّيجيها على المستثمرين. أكبر تحدٍّ لأي حاضنة هو ما بعد الاحتضان: أين يجد المشروع المتخرّج شريكه أو مستثمره؟ الأفندي يعطي حاضنتك مساراً خاصاً بها داخل سوق فيه مستثمرون وأصحاب منشآت يبحثون عن فرص، فتدير محتضَنيك عن بعد، وتعرضهم على المستثمرين بضغطة.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn g" href="#partner-demo">شاهدي اللوحة التجريبية</a><a class="btn w" href="https://wa.me/966569051686?text=${encodeURIComponent('مرحباً، أرغب في الشراكة بين حاضنتنا وسوق الأفندي')}" target="_blank" rel="noopener">تواصلي معنا</a></div></div>
   <div class="panel"><h3>ما تحصل عليه حاضنتك</h3>${[
    ['grid','مسار باسم حاضنتك','صفحة وشعار ومحتضَنون يظهرون تحت اسمك.'],
    ['rocket','إدارة الاحتضان عن بعد','طلبات، ومراحل، ومرشدون، وخطوات تالية لكل مشروع.'],
    ['hand','عرض على المستثمرين','المشروع الجاهز يُنشر فرصةً في السوق ويستقبل اهتمام المستثمرين.'],
+   ['building','مشاريع تصلك من السوق','طلبات الاحتضان التي تصل الأفندي تُحال إلى الحاضنات الشريكة.'],
    ['star','تقرير أثر جاهز','أرقام حاضنتك للجهات الداعمة والممولة دون إعداد يدوي.']
   ].map(([i,t,d])=>`<div class="mini" style="cursor:default"><span class="ico">${IC[i]}</span><span style="flex:1"><b>${t}</b><small style="display:block;color:var(--mut)">${d}</small></span></div>`).join('')}</div>
  </div></section>
@@ -500,9 +501,9 @@ function partners(){
 
 /* ===== التنقل ===== */
 const NAV={
- guest:[['home','الرئيسية','home'],['explore','اكتشف الفرص','search'],['incubator','الحاضنة','rocket'],['login','الدخول','login']],
- owner:[['home','لوحتي','building'],['my-opps','فرصي','list'],['inbox','الطلبات الواردة','mail'],['publish','أضف فرصة','plus'],['incubator','الحاضنة','rocket']],
- investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الحاضنة','rocket']],
+ guest:[['home','الرئيسية','home'],['explore','اكتشف الفرص','search'],['incubator','الاحتضان','rocket'],['login','الدخول','login']],
+ owner:[['home','لوحتي','building'],['my-opps','فرصي','list'],['inbox','الطلبات الواردة','mail'],['publish','أضف فرصة','plus'],['incubator','الاحتضان','rocket']],
+ investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الاحتضان','rocket']],
  admin:[['home','نظرة عامة','grid'],['review','المراجعة','clock'],['incubation','الحاضنة','rocket'],['reports','البلاغات','flag'],['explore','السوق','search']],
  new:[['home','إكمال الملف','home'],['explore','اكتشف الفرص','search']]
 };
