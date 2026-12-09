@@ -47,7 +47,7 @@ const ST={published:['منشورة','v'],pending:['بانتظار المراجع
 const INQ={'جديد':'bl','قيد التواصل':'gd','مقبول للتواصل':'v','غير مناسب':'bad','مغلق':''};
 const ERR={CONV_REQUIRED:'يلزم الموافقة على تأسيس شركة عند دخول شريك',STATUS_NOT_ALLOWED:'لا يمكن تغيير الحالة بهذه الطريقة',OPP_NOT_AVAILABLE:'الفرصة غير متاحة',NOT_OWNER:'هذه الفرصة ليست لك','duplicate key':'أرسلت طلباً على هذه الفرصة من قبل','Invalid login credentials':'البريد أو كلمة المرور غير صحيحة','Email not confirmed':'لم تؤكد بريدك بعد. افتح رسالة التأكيد في بريدك','User already registered':'هذا البريد مسجل من قبل. سجّل الدخول','captcha':'أكمل التحقق (أنا لست روبوتاً) ثم أعد المحاولة'};
 const msgOf=e=>{const m=(e&&(e.message||e.error_description))||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];return 'حدث خطأ: '+m};
-const WM='<span class="wm"><span class="n sq">سوق </span><span class="b">ال</span><span class="n">أفن</span><span class="d">د</span><span class="n">ي</span></span>';
+const WM='<span class="wm"><span class="b">ال</span><span class="n">أفن</span><span class="d">د</span><span class="n">ي</span></span>';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 const app=$('#app');
@@ -93,7 +93,7 @@ const mini=o=>`<div class="mini" data-go="opp-${o.id}"><span class="ico">${ic(o.
 async function landing(){
  const p=await pubOpps();
  app.innerHTML=`<section class="hero"><div class="wrap hgrid">
-  <div><h1 style="margin:0"><span class="plate">${WM}</span></h1><div class="tagl">للفرص والشراكات</div>
+  <div><h1 style="margin:0"><span class="plate">${WM}</span></h1><div class="tagl">سوق الأفندي للفرص والشراكات</div>
    <p class="lead">اكتشف الشركات والمشاريع والفرص التجارية في المملكة، وتواصل مع أصحابها، وافتح آفاقاً جديدة للأعمال والشراكات.</p>
    <form class="hs" id="hs">${IC.search}<input id="hq" placeholder="ابحث عن نشاط، قطاع، أو مدينة..." aria-label="بحث"><button class="btn p">ابحث</button></form>
    <div class="qc"><button data-type="شراكة">ابحث عن شريك</button><button data-type="بيع وتخارج">شركات للبيع</button><button data-type="مشروع منزلي">أسر منتجة</button><button data-city="الرياض">فرص الرياض</button></div></div>
