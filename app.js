@@ -404,16 +404,17 @@ function rejectModal(id){
 const PH=['القبول والتهيئة','الإرشاد وبناء النموذج','الجاهزية للعرض','العرض على المستثمرين'];
 const INS={pending:['قيد التقييم','gd'],accepted:['محتضَن','v'],rejected:['معتذر عنه','bad'],graduated:['تخرّج','bl']};
 const SERV=[['grid','إرشاد متخصص','جلسات عن بعد مع مرشدين في الإدارة والمالية والتقنية.'],['list','برامج وورش افتراضية','لبناء نموذج العمل والتحقق من السوق.'],['star','الجاهزية للعرض','تجهيز الملف التعريفي وعرض المشروع أمام المستثمرين.'],['hand','ربط بالمستثمرين والشركاء','عرض المشاريع الجاهزة على مستثمري الأفندي.'],['tools','خدمات شركاء','محاسبة وقانون وتأسيس عبر مقدمي خدمات معتمدين.'],['shield','بلا مقر','الحاضنة افتراضية بالكامل، تعمل معك من أي مدينة.']];
-async function incubator(){
+async function incubator(partner){
  let mine=[];
+ const PB=partner?`<div class="box" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid var(--gold);margin:0 0 18px"><span class="ico gd">${IC.hand}</span><div style="flex:1;min-width:240px"><b style="font-size:18px">بالشراكة مع ${partner}</b><p style="margin:4px 0 0;color:var(--mut)">طلبات الاحتضان في الأفندي تُحال إلى ${partner}، الحاضنة والمسرّعة المرخّصة من الهيئة العامة للمنشآت الصغيرة والمتوسطة، والمشاريع المتخرّجة تعود إلى سوق الأفندي لتلتقي بالمستثمرين.</p></div></div>`:'';
  if(S.user&&S.role!=='admin'){const {data}=await sb.from('afandi_incub').select('*').eq('applicant',S.user.id).order('created_at',{ascending:false});mine=data||[]}
- app.innerHTML=`<div class="wrap"><section class="hero" style="padding-bottom:30px"><div class="hgrid"><div><span class="badge gd">حاضنة أعمال افتراضية</span>
-  <h1 style="font-size:clamp(32px,4.4vw,52px);margin:14px 0 10px">حاضنة الأفندي</h1>
-  <p class="lead">نحتضن المشاريع الناشئة والمنزلية عن بعد: إرشاد، وبرامج، وجاهزية للعرض، ثم ربط مباشر بالمستثمرين والشركاء في سوق الأفندي.</p>
+ app.innerHTML=`<div class="wrap"><section class="hero" style="padding-bottom:30px"><div class="hgrid"><div><span class="badge gd">${partner?'حاضنة أعمال شريكة':'حاضنة أعمال افتراضية'}</span>
+  <h1 style="font-size:clamp(32px,4.4vw,52px);margin:14px 0 10px">${partner?'الاحتضان في الأفندي':'حاضنة الأفندي'}</h1>${PB}
+  <p class="lead">${partner?'إرشاد، وبرامج، وجاهزية للعرض، حضورياً أو عن بعد، ثم ربط مباشر بالمستثمرين والشركاء في سوق الأفندي.':'نحتضن المشاريع الناشئة والمنزلية عن بعد: إرشاد، وبرامج، وجاهزية للعرض، ثم ربط مباشر بالمستثمرين والشركاء في سوق الأفندي.'}</p>
   <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g" data-apply="1">قدّم على الاحتضان</button></div></div>
   <div class="panel"><h3>رحلة المحتضَن</h3>${PH.map((x,i)=>`<div class="mini" style="cursor:default"><span class="ico gd" style="font-weight:700">${i+1}</span><span style="flex:1"><b>${x}</b></span></div>`).join('')}</div></div></section>
  ${mine.length?`<div class="sh"><div><h2>طلباتي في الحاضنة</h2></div></div><div class="list" style="margin-bottom:30px">${mine.map(a=>`<div class="item"><span class="ico gd">${IC.rocket}</span><div class="main"><h4>${esc(a.name)}</h4><div class="meta"><span class="badge ${INS[a.status][1]}">${INS[a.status][0]}</span>${a.status==='accepted'?`<span class="badge bl">المرحلة ${a.phase+1} من 4: ${PH[a.phase]}</span>`:''}<span>${fmt(a.created_at)}</span></div>${a.mentor?`<p style="margin-top:6px">المرشد: ${esc(a.mentor)}</p>`:''}${a.next_step?`<p>الخطوة التالية: ${esc(a.next_step)}</p>`:''}${a.admin_note?`<p>ملاحظة الحاضنة: ${esc(a.admin_note)}</p>`:''}</div></div>`).join('')}</div>`:''}
- <div class="sh"><div><h2>ماذا تقدم الحاضنة؟</h2><p>خدمات افتراضية بالكامل.</p></div></div>
+ <div class="sh"><div><h2>ماذا تقدم الحاضنة؟</h2><p>${partner?'حضورياً أو عن بعد.':'خدمات افتراضية بالكامل.'}</p></div></div>
  <div class="cards">${SERV.map(([i,t,d])=>`<div class="box" style="margin:0"><span class="ico">${IC[i]}</span><b style="display:block;margin:12px 0 4px">${t}</b><p style="margin:0;color:var(--mut);font-size:14px">${d}</p></div>`).join('')}</div>
  <p class="note" style="margin-top:30px">تستقبل الحاضنة الشركات ذات المسؤولية المحدودة والمؤسسات الفردية وشركات التوصية البسيطة والتضامن والمشاريع غير المسجلة بعد، ولا تستقبل الشركات المساهمة. الأفندي لا يتلقى أموالاً ولا ينفّذ صفقات، وأي عرض لحصص أو استثمار يخضع لأنظمة الجهات المختصة.</p></div>`;
 }
@@ -479,6 +480,7 @@ async function route(){
   if(h.startsWith('opp-'))await detail(+h.slice(4));
   else if(h==='explore')await explore();
   else if(h==='incubator')await incubator();
+  else if(h==='incubator-jovia')await incubator('جوفيا');
   else if(['login','signup','forgot','reset'].includes(h))authPage(h);
   else if(PAGES[R][h])await PAGES[R][h]();
   else if(ROLE_OF[h]&&R==='guest')authPage('login');
