@@ -185,3 +185,5 @@ body{padding-bottom:70px}.toast{bottom:86px}}
 
 /* محاذاة طبيعية بلا تمطيط */
 body,p,li,dd,.lead,.card p,.item p{text-align:start!important;text-justify:none!important}
+
+.wm .sq{font-size:.62em;vertical-align:.12em}
