@@ -531,7 +531,7 @@ document.addEventListener('click',async e=>{
  if(um&&!T('#umenu'))um.classList.remove('on');
  if(T('[data-close]')||e.target.id==='modal'){closeModal();return}
  let x;
- if(x=T('[data-act]')){if(x.dataset.act==='out'){await sb.auth.signOut();await boot();location.hash='home';route()}else location.href='https://apps.itqanbs.sa';return}
+ if(x=T('[data-act]')){if(x.dataset.act==='out'){await sb.auth.signOut();await boot();location.hash='home';route()}else location.href='https://portal.itqanbs.sa/';return}
  if(x=T('[data-fav]')){e.stopPropagation();const id=+x.dataset.fav,on=S.fav.has(id);
   const {error}=on?await sb.from('afandi_favs').delete().eq('opp_id',id).eq('user_id',S.user.id):await sb.from('afandi_favs').insert({opp_id:id});
   if(error)return toast(msgOf(error));on?S.fav.delete(id):S.fav.add(id);toast(on?'أُزيلت من المفضلة':'حُفظت في المفضلة');route();return}
