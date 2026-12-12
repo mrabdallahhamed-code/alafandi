@@ -389,7 +389,7 @@ async function requests(){
 /* ===== المشرف ===== */
 let CNT={p:0,r:0,i:0};
 async function counts(){const [a,b,c]=await Promise.all([sb.from('afandi_opps').select('id',{count:'exact',head:true}).eq('status','pending'),sb.from('afandi_reports').select('id',{count:'exact',head:true}).eq('status','open'),sb.from('afandi_incub').select('id',{count:'exact',head:true}).eq('status','pending')]);CNT={p:a.count||0,r:b.count||0,i:c.count||0}}
-const alay=(k,h)=>{app.innerHTML=`<div class="wrap alay"><aside class="aside"><div class="ttl">لوحة الإدارة</div>${[['home','نظرة عامة','grid',0],['review','مراجعة الفرص','clock',CNT.p],['reports','البلاغات','flag',CNT.r],['incubation','الحاضنة','rocket',CNT.i],['explore','عرض السوق','search',0]].map(([h,l,i,n])=>`<a href="#${h}" class="${k===h?'on':''}">${IC[i]}${l}${n?`<span class="cnt">${n}</span>`:''}</a>`).join('')}</aside><div>${h}</div></div>`};
+const alay=(k,h)=>{app.innerHTML=`<div class="wrap alay"><aside class="aside"><div class="ttl">لوحة الإدارة</div>${[['home','نظرة عامة','grid',0],['review','مراجعة الفرص','clock',CNT.p],['members','المسجلون','building',0],['reports','البلاغات','flag',CNT.r],['incubation','الحاضنة','rocket',CNT.i],['explore','عرض السوق','search',0]].map(([h,l,i,n])=>`<a href="#${h}" class="${k===h?'on':''}">${IC[i]}${l}${n?`<span class="cnt">${n}</span>`:''}</a>`).join('')}</aside><div>${h}</div></div>`};
 const revItem=o=>`<div class="item"><span class="ico">${ic(o.type)}</span><div class="main"><h4><a href="#opp-${o.id}">${esc(o.title)}</a></h4><p>${esc(o.summary)}</p><div class="meta"><span class="badge gd">${esc(o.type)}</span><span class="badge">${esc(LF[o.lf])}</span>${needConv(o.lf,o.type)?'<span class="badge v">موافق على التحول لشركة</span>':''}<span>${esc(o.city)} · ${fmt(o.created_at)}</span></div></div><div class="acts"><button class="btn okb s" data-ok="${o.id}">${IC.check} اعتماد ونشر</button><button class="btn badb s" data-no="${o.id}">رفض</button></div></div>`;
 async function adminHome(){
  await counts();
@@ -400,7 +400,7 @@ async function adminHome(){
   sb.from('afandi_profiles').select('id',{count:'exact',head:true})]);
  alay('home',`<div class="welcome" style="padding-top:0"><span class="av admin">${IC.shield.replace('<svg','<svg width="28" height="28"')}</span><div><h1>لوحة الإدارة</h1><p>ما يحتاج قرارك اليوم.</p></div></div>
  <div class="stats">${stat('clock','فرص للمراجعة',CNT.p,1)}${stat('flag','بلاغات مفتوحة',CNT.r,1)}${stat('check','فرص منشورة',pc||0)}${stat('mail','طلبات اهتمام',ic2||0)}</div>
- <p style="color:var(--mut);margin-top:-8px">المسجلون: ${uc||0}</p>
+ <p style="color:var(--mut);margin-top:-8px"><a href="#members">المسجلون: ${uc||0} ←</a></p>
  <div class="sh"><h2 style="font-size:22px">بانتظار المراجعة</h2><a class="more" href="#review">الكل ←</a></div><div class="list">${(pend||[]).length?pend.map(revItem).join(''):empty('لا توجد فرص بانتظار المراجعة','كل شيء محدّث.')}</div>`);
 }
 async function review(){
@@ -409,6 +409,15 @@ async function review(){
  alay('review',`<section class="phead" style="padding-top:0"><h1>مراجعة الفرص</h1><p>لا تُنشر أي فرصة إلا بعد اعتمادك.</p></section>
  <div class="list" style="margin:16px 0 30px">${(pend||[]).length?pend.map(revItem).join(''):empty('لا توجد فرص بانتظار المراجعة','كل شيء محدّث.')}</div>
  <div class="box"><h3>آخر الفرص</h3><div style="overflow-x:auto"><table><thead><tr><th>الفرصة</th><th>الحالة</th><th>المشاهدات</th></tr></thead><tbody>${(done||[]).map(o=>`<tr><td><a href="#opp-${o.id}">${esc(o.title)}</a></td><td><span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span></td><td>${o.views}</td></tr>`).join('')}</tbody></table></div></div>`);
+}
+async function members(){
+ await counts();
+ const {data,error}=await sb.rpc('afandi_admin_members');
+ if(error)throw error;
+ const M=data||[];
+ const RL={owner:'صاحب منشأة أو مشروع',investor:'مستثمر'};
+ alay('members',`<section class="phead" style="padding-top:0"><h1>المسجلون</h1><p>كل من سجّل في الأفندي، وبيانات تواصله، وما نشره.</p></section>
+ <div class="box" style="margin-top:16px"><div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>النوع</th><th>التواصل</th><th>المدينة</th><th>ما نشره</th><th>تاريخ التسجيل</th></tr></thead><tbody>${M.length?M.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.org?`<br><small style="color:var(--mut)">${esc(m.org)}</small>`:''}</td><td>${esc(RL[m.role]||m.role)}</td><td>${m.phone?`<a href="https://wa.me/${esc(String(m.phone).replace(/\D/g,'').replace(/^0/,'966'))}" target="_blank">${esc(m.phone)}</a><br>`:''}<small>${esc(m.email||'')}</small></td><td>${esc(m.city||'—')}</td><td>${m.opps.length?m.opps.map(o=>`<a href="#opp-${o.id}">${esc(o.title)}</a> <small style="color:var(--mut)">(${esc(o.type)}${o.need?' · يبحث عن '+esc(o.need):''} · ${ST[o.status]?ST[o.status][0]:esc(o.status)})</small>`).join('<br>'):(m.inq?`${m.inq} طلب اهتمام`:'—')}</td><td>${fmt(m.at)}</td></tr>`).join(''):'<tr><td colspan="6">لا يوجد مسجلون بعد.</td></tr>'}</tbody></table></div></div>`);
 }
 async function reports(){
  await counts();
@@ -481,10 +490,10 @@ const NAV={
  guest:[['home','الرئيسية','home'],['explore','اكتشف الفرص','search'],['rukn','ركن الأسر','home'],['incubator','الحاضنة','rocket'],['login','الدخول','login']],
  owner:[['home','لوحتي','building'],['my-opps','فرصي','list'],['inbox','الطلبات الواردة','mail'],['publish','أضف فرصة','plus'],['incubator','الحاضنة','rocket']],
  investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['rukn','ركن الأسر','home'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الحاضنة','rocket']],
- admin:[['home','نظرة عامة','grid'],['review','المراجعة','clock'],['incubation','الحاضنة','rocket'],['reports','البلاغات','flag'],['explore','السوق','search']],
+ admin:[['home','نظرة عامة','grid'],['review','المراجعة','clock'],['members','المسجلون','building'],['incubation','الحاضنة','rocket'],['reports','البلاغات','flag'],['explore','السوق','search']],
  new:[['home','إكمال الملف','home'],['explore','اكتشف الفرص','search']]
 };
-const PAGES={guest:{home:landing},owner:{home:ownerHome,'my-opps':myOpps,inbox,publish},investor:{home:invHome,saved,requests},admin:{home:adminHome,review,reports,incubation},new:{home:completeProfile}};
+const PAGES={guest:{home:landing},owner:{home:ownerHome,'my-opps':myOpps,inbox,publish},investor:{home:invHome,saved,requests},admin:{home:adminHome,review,members,reports,incubation},new:{home:completeProfile}};
 const LABEL={owner:'صاحب منشأة',investor:'مستثمر',admin:'إدارة الأفندي',new:'حساب جديد'};
 function chrome(h){
  const R=S.role,items=NAV[R];
