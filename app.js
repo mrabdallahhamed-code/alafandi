@@ -33,7 +33,7 @@ const TYPES=[
  {k:'بيع وتخارج',i:'exit',d:'بيع شركة أو نشاط أو أصول'},
  {k:'شراكة',i:'hand',d:'شريك تشغيلي أو استراتيجي'},
  {k:'مشروع ناشئ',i:'rocket',d:'من الفكرة إلى التشغيل'},
- {k:'مشروع منزلي',i:'home',d:'أسر منتجة تبحث عن توسع'},
+ {k:'مشروع منزلي',i:'home',d:'ركن الأسر المنتجة'},
  {k:'توسع',i:'building',d:'منشآت قائمة تبحث عن نمو'},
  {k:'مقدم خدمات',i:'tools',d:'محاسبة وقانون وتسويق'}
 ];
@@ -85,7 +85,7 @@ async function pubOpps(){const {data,error}=await sb.from('afandi_opps').select(
 const card=o=>`<article class="card" data-go="opp-${o.id}" tabindex="0">
  ${S.role==='investor'?`<button class="fav ${S.fav.has(o.id)?'on':''}" data-fav="${o.id}" aria-label="المفضلة">${S.fav.has(o.id)?IC.heartF:IC.heart}</button>`:''}
  <div class="ctop"><span class="ico">${ic(o.type)}</span><div><div class="ctype">${esc(o.type)}</div><div class="ccity">${esc(o.city)} · ${esc(o.sector)}</div></div></div>
- <h4>${esc(o.title)}</h4><p>${esc(o.summary)}</p>
+ <h4>${esc(o.title)}</h4>${o.need?`<div class="needb">تبحث عن: ${esc(o.need)}</div>`:''}<p>${esc(o.summary)}</p>
  <div class="cfoot"><span class="badge">${esc(LF[o.lf]||'')}</span><span>${esc(o.stage)}</span></div></article>`;
 const mini=o=>`<div class="mini" data-go="opp-${o.id}"><span class="ico">${ic(o.type)}</span><span style="flex:1"><b>${esc(o.title)}</b><small>${esc(o.type)} · ${esc(o.city)}</small></span></div>`;
 
@@ -114,6 +114,27 @@ async function landing(){
 }
 
 let F={q:'',type:'',city:'',sec:'',lf:'',sort:'new'};
+// ركن الأسر المنتجة: قسم داخل الأفندي
+async function ruknPage(){
+ const all=await pubOpps();const fam=all.filter(o=>o.type==='مشروع منزلي');const prov=all.filter(o=>o.type==='مقدم خدمات');let nf='';
+ const draw=()=>{const list=fam.filter(o=>!nf||o.need===nf);
+ app.innerHTML=`<section class="rhero"><div class="wrap"><span class="rtag">${IC.home} ركن الأسر المنتجة</span><h1>مشروعك المنزلي يستحق أن يكبر</h1>
+  <p>اعرض مشروعك في الأفندي، واطلب ما تحتاجه لتتوسع: <b>شريك</b> يشاركك العمل، أو <b>ممول أو مستثمر</b>، أو <b>مقدم خدمة</b> في التغليف والتصوير والتوصيل والترخيص.</p>
+  <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn g" href="${S.user?'#publish':'#signup'}" data-famstart>اعرض مشروع أسرتك</a><a class="btn w" href="#explore">تصفّح كل الفرص</a></div></div></section>
+ <div class="wrap">
+  <div class="g3 rsteps">${[['hand','شريك','من يشاركك الجهد أو الخبرة أو قنوات البيع.'],['star','ممول أو مستثمر','من يموّل توسعك. التمويل يتم بينكما مباشرة، والأفندي يعرّفكما فقط.'],['tools','مقدم خدمة','تغليف وتصوير وتسويق وتوصيل، وخدمات إتقان في استخراج وثيقة العمل الحر وترخيص العمل من المنزل.']].map(([i,t,d])=>`<div class="box rstep"><span class="ico gd">${IC[i]}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+  <div class="note" style="margin:18px 0">مشروعك مسجل بوثيقة عمل حر أو نشاط حر؟ يقبله الأفندي، بشرط أن توافق على تأسيس شركة عند دخول شريك أو مستثمر معك.</div>
+  <div class="row between" style="margin:26px 0 12px;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">مشاريع الأسر المنتجة</h2>
+   <div class="chips"><button class="${!nf?'on':''}" data-nf="">الكل (${fam.length})</button>${NEEDS.map(n=>`<button class="${nf===n?'on':''}" data-nf="${esc(n)}">تبحث عن ${esc(n)} (${fam.filter(o=>o.need===n).length})</button>`).join('')}</div></div>
+  ${list.length?`<div class="cards">${list.map(card).join('')}</div>`:empty('لا توجد مشاريع منشورة هنا بعد','كن أول أسرة تعرض مشروعها.')}
+  <h2 style="margin:34px 0 12px">مقدمو الخدمات</h2>
+  <div class="box rprov"><span class="ico gd">${IC.tools}</span><div style="flex:1"><b>خدمات إتقان للأسر المنتجة</b><p style="margin:4px 0 0;color:var(--mut)">استخراج وثيقة العمل الحر وترخيص العمل من المنزل، والاستشارات، وتأسيس الشركة عند دخول شريك.</p></div><a class="btn o s" href="https://store.itqanbs.sa" target="_blank" rel="noopener">اطلب الخدمة</a></div>
+  ${prov.length?`<div class="cards" style="margin-top:14px">${prov.map(card).join('')}</div>`:''}
+ </div>`;
+ document.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{nf=b.dataset.nf;draw()});
+ const st=document.querySelector('[data-famstart]');if(st&&S.user)st.onclick=e=>{e.preventDefault();W=W0();W.type='مشروع منزلي';W.lf=4;location.hash==='#publish'?publish():location.hash='publish'}};
+ draw();
+}
 async function explore(){
  app.innerHTML=`<section class="phead"><div class="wrap"><h1>اكتشف الفرص</h1><p>ابحث بين الشركات والمشاريع وفرص الشراكة في المملكة.</p>
   <form class="hs" id="es">${IC.search}<input id="fQ" placeholder="ابحث باسم الفرصة أو النشاط أو المدينة..." value="${esc(F.q)}" aria-label="بحث"></form></div></section>
@@ -284,7 +305,8 @@ async function inbox(){
  const r=await recvData();
  app.innerHTML=`<div class="wrap"><section class="phead"><h1>الطلبات الواردة</h1><p>من يهتم بفرصك. عند قبولك تظهر له البيانات المقيدة وطريقة التواصل التي كتبتها.</p></section><div class="list" style="margin-top:20px">${r.length?r.map(i=>inqItem(i,1)).join(''):empty('لا توجد طلبات بعد','ستظهر هنا عندما يهتم أحد بفرصك.')}</div></div>`;
 }
-const W0=()=>({step:1,id:null,conv:false,lf:0,title:'',type:'شراكة',sector:SECTORS[0],city:CITIES[0],stage:STAGES[3],summary:'',details:'',info:'',contact:''});
+const NEEDS=['شريك','ممول أو مستثمر','مقدم خدمة'];
+const W0=()=>({step:1,id:null,conv:false,need:null,lf:0,title:'',type:'شراكة',sector:SECTORS[0],city:CITIES[0],stage:STAGES[3],summary:'',details:'',info:'',contact:''});
 let W=W0();
 async function startEdit(id){
  const [{data:o},{data:p}]=await Promise.all([sb.from('afandi_opps').select('*').eq('id',id).single(),sb.from('afandi_opp_private').select('*').eq('opp_id',id).maybeSingle()]);
@@ -296,6 +318,7 @@ function publish(){
  let body='';
  if(W.step===1)body=`<h2 style="margin:0 0 4px">ما نوع فرصتك؟</h2><p style="color:var(--mut);margin:0 0 16px">اختر الأقرب لما تعرضه.</p>
   <div class="opts">${TYPES.map(t=>`<button type="button" class="opt ${W.type===t.k?'on':''}" data-wt="${esc(t.k)}"><span class="ico">${IC[t.i]}</span><b>${esc(t.k)}</b></button>`).join('')}</div>
+  ${W.type==='مشروع منزلي'?`<label class="l">ماذا تحتاج أسرتك؟</label><div class="chips" style="margin-bottom:12px">${NEEDS.map(n=>`<button type="button" class="${W.need===n?'on':''}" data-wn="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
   <div class="g2"><div><label class="l" for="wS">القطاع</label><select id="wS">${SECTORS.map(x=>`<option ${W.sector===x?'selected':''}>${x}</option>`).join('')}</select></div>
   <div><label class="l" for="wC">المدينة</label><select id="wC">${CITIES.map(x=>`<option ${W.city===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
   <label class="l" for="wG">المرحلة الحالية</label><select id="wG">${STAGES.map(x=>`<option ${W.stage===x?'selected':''}>${x}</option>`).join('')}</select>
@@ -319,18 +342,19 @@ function publish(){
   <div class="wnav">${W.step>1?`<button type="button" class="btn o" id="wBack">${IC.next} السابق</button>`:'<span></span>'}
   <button class="btn p" type="submit">${W.step<3?'التالي '+IC.arrow:'إرسال للمراجعة'}</button></div></form></div>
   <div class="prev"><small>معاينة البطاقة كما ستظهر للزوار</small><div id="pv">${pv()}</div></div></div></div>`;
- if(W.step===1){document.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{W.type=b.dataset.wt;publish()});$('#wS').onchange=e=>{W.sector=e.target.value;publish()};$('#wC').onchange=e=>{W.city=e.target.value;publish()};$('#wG').onchange=e=>{W.stage=e.target.value;publish()};$('#wL').onchange=e=>{W.lf=+e.target.value;publish()};const wc=$('#wConv');if(wc)wc.onchange=e=>{W.conv=e.target.checked}}
+ if(W.step===1){document.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{W.type=b.dataset.wt;if(W.type!=='مشروع منزلي')W.need=null;publish()});document.querySelectorAll('[data-wn]').forEach(b=>b.onclick=()=>{W.need=b.dataset.wn;publish()});$('#wS').onchange=e=>{W.sector=e.target.value;publish()};$('#wC').onchange=e=>{W.city=e.target.value;publish()};$('#wG').onchange=e=>{W.stage=e.target.value;publish()};$('#wL').onchange=e=>{W.lf=+e.target.value;publish()};const wc=$('#wConv');if(wc)wc.onchange=e=>{W.conv=e.target.checked}}
  if(W.step===2){const chk=()=>{$('#hT').textContent=W.title.trim().length>=5?'✓ مناسب':'5 أحرف على الأقل';$('#hM').textContent=W.summary.trim().length>=20?`✓ ${W.summary.length}/500`:`${W.summary.trim().length}/20 حرفاً على الأقل`};
   $('#wT').oninput=e=>{W.title=e.target.value;chk();$('#pv').innerHTML=pv()};$('#wM').oninput=e=>{W.summary=e.target.value;chk();$('#pv').innerHTML=pv()};$('#wD').oninput=e=>{W.details=e.target.value};chk()}
  if(W.step===3){$('#wI').oninput=e=>{W.info=e.target.value};$('#wN').oninput=e=>{W.contact=e.target.value}}
  const bk=$('#wBack');if(bk)bk.onclick=()=>{W.step--;publish()};
  $('#wF').onsubmit=async e=>{e.preventDefault();
+  if(W.step===1&&W.type==='مشروع منزلي'&&!W.need)return toast('اختر ما تحتاجه أسرتك: شريك أو ممول أو مقدم خدمة');
   if(W.step===1&&needConv(W.lf,W.type)&&!W.conv)return toast('يلزم الموافقة على تأسيس شركة عند دخول شريك');
   if(W.step===2&&(W.title.trim().length<5||W.summary.trim().length<20))return toast('أكمل العنوان والملخص أولاً');
   if(W.step<3){W.step++;publish();window.scrollTo(0,0);return}
   if(!$('#wOk').checked)return toast('يلزم الإقرار قبل الإرسال');
   const b=e.submitter;busy(b,1);
-  const row={title:W.title.trim(),type:W.type,sector:W.sector,city:W.city,stage:W.stage,lf:W.lf,conv:needConv(W.lf,W.type)?W.conv:false,summary:W.summary.trim(),details:W.details.trim()||null};
+  const row={need:W.type==='مشروع منزلي'?W.need:null,title:W.title.trim(),type:W.type,sector:W.sector,city:W.city,stage:W.stage,lf:W.lf,conv:needConv(W.lf,W.type)?W.conv:false,summary:W.summary.trim(),details:W.details.trim()||null};
   let id=W.id,error;
   if(id)({error}=await sb.from('afandi_opps').update(row).eq('id',id));
   else{const r=await sb.from('afandi_opps').insert(row).select('id').single();error=r.error;id=r.data&&r.data.id}
@@ -454,9 +478,9 @@ function incEditModal(id){
 
 /* ===== التنقل ===== */
 const NAV={
- guest:[['home','الرئيسية','home'],['explore','اكتشف الفرص','search'],['incubator','الحاضنة','rocket'],['login','الدخول','login']],
+ guest:[['home','الرئيسية','home'],['explore','اكتشف الفرص','search'],['rukn','ركن الأسر','home'],['incubator','الحاضنة','rocket'],['login','الدخول','login']],
  owner:[['home','لوحتي','building'],['my-opps','فرصي','list'],['inbox','الطلبات الواردة','mail'],['publish','أضف فرصة','plus'],['incubator','الحاضنة','rocket']],
- investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الحاضنة','rocket']],
+ investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['rukn','ركن الأسر','home'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الحاضنة','rocket']],
  admin:[['home','نظرة عامة','grid'],['review','المراجعة','clock'],['incubation','الحاضنة','rocket'],['reports','البلاغات','flag'],['explore','السوق','search']],
  new:[['home','إكمال الملف','home'],['explore','اكتشف الفرص','search']]
 };
@@ -480,6 +504,7 @@ async function route(){
   if(h.startsWith('opp-'))await detail(+h.slice(4));
   else if(h==='explore')await explore();
   else if(h==='incubator')await incubator();
+  else if(h==='rukn')await ruknPage();
   else if(h==='incubator-jovia')await incubator('جوفيا');
   else if(['login','signup','forgot','reset'].includes(h))authPage(h);
   else if(PAGES[R][h])await PAGES[R][h]();
@@ -516,7 +541,7 @@ document.addEventListener('click',async e=>{
  if(x=T('[data-rhide]')){const [rid,oid]=x.dataset.rhide.split('|');await sb.from('afandi_opps').update({status:'paused'}).eq('id',oid);await sb.from('afandi_reports').update({status:'closed'}).eq('id',rid);toast('أُوقفت الفرصة وأُغلق البلاغ');route();return}
  if(x=T('[data-rdis]')){await sb.from('afandi_reports').update({status:'closed'}).eq('id',x.dataset.rdis);toast('أُغلق البلاغ');route();return}
  if(x=T('[data-go]')){location.hash=x.dataset.go;return}
- if(x=T('[data-type]')){F={q:'',type:x.dataset.type,city:'',sec:'',lf:'',sort:'new'};goExplore();return}
+ if(x=T('[data-type]')){if(x.dataset.type==='مشروع منزلي'){location.hash='rukn';return}F={q:'',type:x.dataset.type,city:'',sec:'',lf:'',sort:'new'};goExplore();return}
  if(x=T('[data-city]')){F={q:'',type:'',city:x.dataset.city,sec:'',lf:'',sort:'new'};goExplore();return}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='hs'){e.preventDefault();F={q:$('#hq').value,type:'',city:'',sec:'',lf:'',sort:'new'};goExplore()}});

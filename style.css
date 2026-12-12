@@ -188,3 +188,11 @@ body,p,li,dd,.lead,.card p,.item p{text-align:start!important;text-justify:none!
 
 .souq{font-family:"Reem Kufi",serif;font-weight:600;color:#fff;font-size:22px;line-height:1;letter-spacing:.02em}
 .souq.big{color:var(--navy);font-size:clamp(40px,6vw,72px)}
+/* ركن الأسر المنتجة */
+.rhero{background:linear-gradient(135deg,var(--navy),#16386b);color:#fff;padding:46px 0 40px;margin-bottom:22px}
+.rhero h1{margin:10px 0 10px;font-size:30px}.rhero p{max-width:640px;line-height:1.9;opacity:.92;margin:0 0 18px}.rhero b{color:#f2d79c}
+.rtag{display:inline-flex;align-items:center;gap:6px;background:rgba(201,164,92,.18);color:#f2d79c;border-radius:999px;padding:4px 12px;font-size:13px}.rtag svg{width:16px;height:16px}
+.rsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.rstep{padding:18px}.rstep h3{margin:10px 0 6px;font-size:17px}.rstep p{margin:0;color:var(--mut);line-height:1.8;font-size:14px}
+.needb{display:inline-block;background:var(--gsoft);color:#8a6a1f;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:600;margin:0 0 6px}
+.rprov{display:flex;align-items:center;gap:14px;padding:16px 18px;flex-wrap:wrap}
+@media(max-width:760px){.rsteps{grid-template-columns:1fr}.rhero h1{font-size:24px}}
