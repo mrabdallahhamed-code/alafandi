@@ -198,3 +198,4 @@ body,p,li,dd,.lead,.card p,.item p{text-align:start!important;text-justify:none!
 @media(max-width:760px){.rsteps{grid-template-columns:1fr}.rhero h1{font-size:24px}}
 .rhero .btn.w{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.45)}
 .umenu a{display:flex;padding:8px 10px;border-radius:10px;font-size:14px;color:var(--ink);text-decoration:none;min-height:38px;align-items:center}.umenu a:hover{background:var(--soft)}
+.roles{grid-template-columns:repeat(3,1fr)}@media(max-width:560px){.roles{grid-template-columns:1fr}}

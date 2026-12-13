@@ -241,7 +241,7 @@ function authPage(mode){
   <label class="l" for="ap">كلمة المرور</label><input id="ap" type="password" required autocomplete="current-password" dir="ltr">
   <div class="cap" id="cap"></div><button class="btn n" style="width:100%;margin-top:6px">دخول</button><div class="err" id="aE"></div>
   <p style="text-align:center;font-size:14px;margin:6px 0 0"><a href="#forgot" style="color:var(--blue)">نسيت كلمة المرور؟</a></p></form>`;
- if(mode==='signup')f=`<form id="aF"><label class="l">أسجل بصفتي</label><div class="roles"><button type="button" class="opt on" data-role="owner"><span class="ico gd">${IC.building}</span><b>صاحب منشأة أو مشروع</b></button><button type="button" class="opt" data-role="investor"><span class="ico">${IC.star}</span><b>مستثمر أو شريك</b></button></div>
+ if(mode==='signup')f=`<form id="aF"><label class="l">أسجل بصفتي</label><div class="roles"><button type="button" class="opt on" data-role="owner"><span class="ico gd">${IC.building}</span><b>صاحب منشأة أو مشروع</b></button><button type="button" class="opt" data-role="investor"><span class="ico">${IC.star}</span><b>مستثمر أو شريك</b></button><button type="button" class="opt" data-role="both"><span class="ico gd">${IC.hand}</span><b>الاثنين معاً</b><small style="display:block;color:var(--mut);font-weight:400;font-size:12.5px">أعرض فرصي وأستثمر</small></button></div>
   <label class="l" for="sn">الاسم</label><input id="sn" required minlength="2" maxlength="80" autocomplete="name">
   <label class="l" for="so" id="soL">اسم المنشأة أو المشروع <small style="font-weight:400;color:var(--mut)">(اختياري)</small></label><input id="so" maxlength="120">
   <label class="l" for="se">البريد الإلكتروني</label><input id="se" type="email" required autocomplete="email" dir="ltr">
@@ -254,7 +254,7 @@ function authPage(mode){
  ${mode==='login'?'<p class="note">لديك حساب في منصات إتقان (مبتدأ، صمّام، وثيق...)؟ ادخل بالبريد نفسه وكلمة المرور نفسها.</p>':''}</div></div>`;
  if(mode!=='reset')capMount('cap');
  let role='owner';
- document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('on',x===b));$('#soL').firstChild.textContent=role==='owner'?'اسم المنشأة أو المشروع ':'جهتك (اختياري) '});
+ document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('on',x===b));$('#soL').firstChild.textContent=role!=='investor'?'اسم المنشأة أو المشروع ':'جهتك (اختياري) '});
  const E=m=>{$('#aE').textContent=m||''};
  $('#aF').onsubmit=async e=>{e.preventDefault();E('');const b=e.submitter||$('#aF button[type=submit],#aF .btn');busy(b,1);
   try{
@@ -277,7 +277,7 @@ function authPage(mode){
 }
 function completeProfile(){
  app.innerHTML=`<div class="wrap"><div class="auth"><div class="box"><h2 style="margin:0 0 6px">أهلاً بك في الأفندي</h2><p style="color:var(--mut);margin:0">حسابك من منصات إتقان. اختر صفتك لنجهّز لوحتك.</p>
- <form id="cF"><label class="l">أنا</label><div class="roles"><button type="button" class="opt on" data-role="owner"><span class="ico gd">${IC.building}</span><b>صاحب منشأة أو مشروع</b></button><button type="button" class="opt" data-role="investor"><span class="ico">${IC.star}</span><b>مستثمر أو شريك</b></button></div>
+ <form id="cF"><label class="l">أنا</label><div class="roles"><button type="button" class="opt on" data-role="owner"><span class="ico gd">${IC.building}</span><b>صاحب منشأة أو مشروع</b></button><button type="button" class="opt" data-role="investor"><span class="ico">${IC.star}</span><b>مستثمر أو شريك</b></button><button type="button" class="opt" data-role="both"><span class="ico gd">${IC.hand}</span><b>الاثنين معاً</b><small style="display:block;color:var(--mut);font-weight:400;font-size:12.5px">أعرض فرصي وأستثمر</small></button></div>
  <label class="l" for="cn">الاسم</label><input id="cn" required minlength="2" value="${esc((S.user.user_metadata||{}).full_name||'')}">
  <button class="btn p" style="width:100%;margin-top:18px">متابعة</button></form></div></div></div>`;
  let role='owner';
@@ -399,7 +399,7 @@ const openM=h=>{$('#mbox').innerHTML=h;$('#modal').classList.add('on')};
 const tags=a=>(a||[]).map(x=>`<span class="badge">${esc(x)}</span>`).join('');
 const pick=(name,list,sel)=>`<div class="chips" data-pick="${name}" style="margin-bottom:6px">${list.map(x=>`<button type="button" class="${(sel||[]).includes(x)?'on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
 async function profilePage(){
- const p=S.prof||{},inv=S.role==='investor';
+ const p=S.prof||{},inv=(p.roles||[S.role]).includes('investor');
  app.innerHTML=`<div class="wrap" style="max-width:760px"><section class="phead"><h1>ملفي ونبذتي</h1><p>${inv?'عرّف بنفسك وبما تبحث عنه، ليجدك أصحاب الفرص المناسبة ويعرضوا عليك فرصهم.':'عرّف بنفسك وبمنشأتك، فتظهر نبذتك للمستثمرين عند عرض فرصتك عليهم.'}</p></section>
  <form class="box" id="pF" style="margin-top:16px">
   <label class="l" for="pN">الاسم</label><input id="pN" required maxlength="80" value="${esc(p.full_name||'')}">
@@ -477,7 +477,7 @@ async function members(){
  const {data,error}=await sb.rpc('afandi_admin_members');
  if(error)throw error;
  const M=data||[];
- const RL={owner:'صاحب منشأة أو مشروع',investor:'مستثمر'};
+ const RL={owner:'صاحب منشأة أو مشروع',investor:'مستثمر',both:'صاحب فرصة ومستثمر'};
  alay('members',`<section class="phead" style="padding-top:0"><h1>المسجلون</h1><p>كل من سجّل في الأفندي، وبيانات تواصله، وما نشره.</p></section>
  <div class="box" style="margin-top:16px"><div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>النوع</th><th>التواصل</th><th>المدينة</th><th>ما نشره</th><th>تاريخ التسجيل</th></tr></thead><tbody>${M.length?M.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.org?`<br><small style="color:var(--mut)">${esc(m.org)}</small>`:''}${m.about?`<br><small>${esc(m.about)}</small>`:''}${(m.seeking||[]).length?`<br><small style="color:var(--goldT,#8a6a1f)">يبحث عن: ${esc(m.seeking.join('، '))}</small>`:''}</td><td>${esc(RL[m.role]||m.role)}</td><td>${m.phone?`<a href="https://wa.me/${esc(String(m.phone).replace(/\D/g,'').replace(/^0/,'966'))}" target="_blank">${esc(m.phone)}</a><br>`:''}<small>${esc(m.email||'')}</small></td><td>${esc(m.city||'—')}</td><td>${m.opps.length?m.opps.map(o=>`<a href="#opp-${o.id}">${esc(o.title)}</a> <small style="color:var(--mut)">(${esc(TL(o.type))}${o.need?' · يبحث عن '+esc(o.need):''} · ${ST[o.status]?ST[o.status][0]:esc(o.status)})</small>`).join('<br>'):(m.inq?`${m.inq} طلب اهتمام`:'—')}</td><td>${fmt(m.at)}</td></tr>`).join(''):'<tr><td colspan="6">لا يوجد مسجلون بعد.</td></tr>'}</tbody></table></div></div>`);
 }
@@ -563,7 +563,7 @@ function chrome(h){
  $('#bnav').innerHTML=items.map(([k,l,i])=>`<a href="#${k}" class="${h===k?'on':''}">${IC[i]}${l}</a>`).join('');
  $('#hright').innerHTML=R==='guest'?`<a class="btn w s" href="#login">دخول</a><a class="btn g s" href="#signup">حساب جديد</a>`:
   `<div class="uchip" id="uchip" tabindex="0"><span><b>${esc(myName())}</b><small>${LABEL[R]}</small></span><span class="av ${R==='new'?'investor':R}">${esc(myName()[0]||'')}</span>
-  <div class="umenu" id="umenu"><div style="padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px;color:var(--mut);direction:ltr;text-align:right">${esc(S.user.email)}</div>${S.role==='owner'||S.role==='investor'?`<a href="#profile">ملفي ونبذتي</a>`:''}${S.role==='owner'?`<a href="#pitches">عروضي على المستثمرين</a>`:''}
+  <div class="umenu" id="umenu"><div style="padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px;color:var(--mut);direction:ltr;text-align:right">${esc(S.user.email)}</div>${S.prof&&(S.prof.roles||[]).length>1?`<button data-mode="${S.role==='owner'?'investor':'owner'}">⇄ التبديل إلى ${S.role==='owner'?'مستثمر':'صاحب فرصة'}</button>`:''}${S.prof&&(S.prof.roles||[]).length===1&&(S.role==='owner'||S.role==='investor')?`<button data-addrole="${S.role==='owner'?'investor':'owner'}">+ ${S.role==='owner'?'أضف دور مستثمر':'أضف دور صاحب فرصة'}</button>`:''}${S.role==='owner'||S.role==='investor'?`<a href="#profile">ملفي ونبذتي</a>`:''}${S.role==='owner'?`<a href="#pitches">عروضي على المستثمرين</a>`:''}
   <button data-act="apps">${IC.apps} منصات إتقان</button><button data-act="out" style="color:var(--bad)">${IC.out} تسجيل الخروج</button></div></div>`;
 }
 const ROLE_OF={investors:'owner',profile:'owner',pitches:'owner','my-opps':'owner',inbox:'owner',publish:'owner',saved:'investor',requests:'investor',review:'admin',reports:'admin',incubation:'admin'};
@@ -593,6 +593,8 @@ document.addEventListener('click',async e=>{
  if(um&&!T('#umenu'))um.classList.remove('on');
  if(T('[data-close]')||e.target.id==='modal'){closeModal();return}
  let x;
+ if(x=T('[data-mode]')){const {error}=await sb.rpc('afandi_set_mode',{p_role:x.dataset.mode});if(error)return toast(msgOf(error));await boot();toast(x.dataset.mode==='owner'?'أنت الآن بصفة صاحب فرصة':'أنت الآن بصفة مستثمر');location.hash='home';route();return}
+ if(x=T('[data-addrole]')){if(!confirm(x.dataset.addrole==='owner'?'تفعيل حسابك كصاحب فرصة أيضاً لتعرض فرصك؟':'تفعيل حسابك كمستثمر أيضاً لتتصفح الفرص وتستقبل العروض؟'))return;const {error}=await sb.rpc('afandi_add_role',{p_role:x.dataset.addrole});if(error)return toast(msgOf(error));await boot();toast('فُعّل الدور الجديد، ويمكنك التبديل بين الدورين من قائمة اسمك');location.hash='home';route();return}
  if(x=T('[data-act]')){if(x.dataset.act==='out'){await sb.auth.signOut();await boot();location.hash='home';route()}else location.href='https://portal.itqanbs.sa/';return}
  if(x=T('[data-fav]')){e.stopPropagation();const id=+x.dataset.fav,on=S.fav.has(id);
   const {error}=on?await sb.from('afandi_favs').delete().eq('opp_id',id).eq('user_id',S.user.id):await sb.from('afandi_favs').insert({opp_id:id});
