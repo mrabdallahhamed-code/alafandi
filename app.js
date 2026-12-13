@@ -1,5 +1,8 @@
 'use strict';
 const SB_URL='https://fpjaupjwikaaxehcqprk.supabase.co',SB_KEY='sb_publishable_b_EiVWdAwTJDk-IGufOEBw_AzUMObDT',TS_KEY='0x4AAAAAAFRT2YVtaGHaOlpq';
+// رابط استعادة كلمة المرور: نلتقطه قبل أن تمسحه مكتبة الدخول
+const RECOVERY=/type=recovery/.test(location.hash)||/[?&]reset=1/.test(location.search);
+const OLDHASH=location.hash.includes('#reset#')?new URLSearchParams(location.hash.split('#').pop()):null;
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const P=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const IC={
@@ -262,7 +265,7 @@ function authPage(mode){
     if(data.session){await boot();location.hash='home'}
     else app.innerHTML=`<div class="wrap"><div class="gate box"><span class="ico" style="margin:0 auto 12px">${IC.mail}</span><h2 style="margin:0 0 6px">تحقق من بريدك</h2><p style="color:var(--mut)">أرسلنا رسالة تأكيد إلى بريدك. افتحها واضغط الرابط لتفعيل حسابك، ثم ادخل.</p><a class="btn n" href="#login">الدخول</a></div></div>`;
    }else if(mode==='forgot'){
-    const {error}=await sb.auth.resetPasswordForEmail($('#ae').value.trim(),{redirectTo:location.origin+'/#reset',captchaToken:capTok});capReset();
+    const {error}=await sb.auth.resetPasswordForEmail($('#ae').value.trim(),{redirectTo:location.origin+'/?reset=1',captchaToken:capTok});capReset();
     if(error)throw error;toast('أرسلنا الرابط إلى بريدك');location.hash='login';
    }else{
     const {error}=await sb.auth.updateUser({password:$('#np').value});if(error)throw error;toast('حُفظت كلمة المرور');await boot();location.hash='home';
@@ -558,7 +561,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[d
 window.addEventListener('hashchange',route);
 async function boot(){await loadMe()}
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){location.hash='reset'}});
-(async()=>{await boot();route()})();
+(async()=>{
+ // روابط الاستعادة القديمة كانت بصيغة #reset#access_token فلا تقرؤها المكتبة تلقائياً
+ if(OLDHASH&&OLDHASH.get('access_token')){try{await sb.auth.setSession({access_token:OLDHASH.get('access_token'),refresh_token:OLDHASH.get('refresh_token')})}catch(e){}}
+ await boot();
+ if(RECOVERY||OLDHASH){history.replaceState(null,'',location.pathname+(S.user?'#reset':'#forgot'));if(!S.user)setTimeout(()=>toast('انتهت صلاحية الرابط أو استُخدم من قبل. اطلب رابطاً جديداً'),400)}
+ route()})();
 
 // تنظيف حقول البريد من الرموز الخفية (تأتي عند النسخ من واتساب أو الجوال) والمسافات
 (function(){var bad=/[\s­؜​-‏‪-‮⁠-⁩﻿]/g;
