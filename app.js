@@ -377,6 +377,7 @@ async function invHome(){
  const [p,rq]=await Promise.all([pubOpps(),myReqData()]);
  app.innerHTML=`<div class="wrap">
  <div class="welcome"><span class="av investor">${esc(myName()[0]||'')}</span><div><h1>أهلاً ${esc(myName())}</h1><p>أحدث الفرص في السوق وحالة طلباتك.</p></div><div class="acts"><a class="btn n" href="#explore">${IC.search} اكتشف الفرص</a></div></div>
+ ${!(S.prof&&S.prof.about)?`<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--gold)"><div><b>أكمل نبذتك واكتب ما تبحث عنه</b><p style="margin:4px 0 0;color:var(--mut)">شراكة بالمال أو بالمجهود، أو شراء منشأة، أو دعم الأسر المنتجة. يراها أصحاب الفرص فيعرضون عليك ما يناسبك.</p></div><a class="btn p" href="#profile">اكتب نبذتك</a></div>`:''}
  <div class="stats">${stat('star','فرص منشورة',p.length)}${stat('heart','في المفضلة',S.fav.size)}${stat('mail','طلبات أرسلتها',rq.length)}${stat('check','قُبل التواصل',rq.filter(i=>i.status==='مقبول للتواصل').length,1)}</div>
  ${rq.length?`<div class="sh"><div><h2>حالة طلباتك</h2></div><a class="more" href="#requests">عرض الكل ←</a></div><div class="list" style="margin-bottom:30px">${rq.slice(0,3).map(reqItem).join('')}</div>`:''}
  <div class="sh"><div><h2>أحدث الفرص</h2></div><a class="more" href="#explore">كل الفرص ←</a></div>
@@ -390,6 +391,61 @@ async function saved(){
 async function requests(){
  const rq=await myReqData();
  app.innerHTML=`<div class="wrap"><section class="phead"><h1>طلباتي</h1><p>طلبات الاهتمام التي أرسلتها وحالة كل طلب.</p></section><div class="list" style="margin-top:20px">${rq.length?rq.map(reqItem).join(''):empty('لم ترسل أي طلب بعد','<a class="btn p s" href="#explore" style="margin-top:10px">اكتشف الفرص</a>')}</div></div>`;
+}
+
+/* ===== النبذة واهتمامات المستثمر ===== */
+const SEEK=['شراكة بالمال','شراكة بالمجهود والخبرة','شراء منشأة قائمة','تمويل مشروع ناشئ','دعم الأسر المنتجة','تقديم خدمات للمنشآت'];
+const openM=h=>{$('#mbox').innerHTML=h;$('#modal').classList.add('on')};
+const tags=a=>(a||[]).map(x=>`<span class="badge">${esc(x)}</span>`).join('');
+const pick=(name,list,sel)=>`<div class="chips" data-pick="${name}" style="margin-bottom:6px">${list.map(x=>`<button type="button" class="${(sel||[]).includes(x)?'on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+async function profilePage(){
+ const p=S.prof||{},inv=S.role==='investor';
+ app.innerHTML=`<div class="wrap" style="max-width:760px"><section class="phead"><h1>ملفي ونبذتي</h1><p>${inv?'عرّف بنفسك وبما تبحث عنه، ليجدك أصحاب الفرص المناسبة ويعرضوا عليك فرصهم.':'عرّف بنفسك وبمنشأتك، فتظهر نبذتك للمستثمرين عند عرض فرصتك عليهم.'}</p></section>
+ <form class="box" id="pF" style="margin-top:16px">
+  <label class="l" for="pN">الاسم</label><input id="pN" required maxlength="80" value="${esc(p.full_name||'')}">
+  <label class="l" for="pO">${inv?'الجهة (اختياري)':'اسم المنشأة أو المشروع'}</label><input id="pO" maxlength="100" value="${esc(p.org_name||'')}">
+  <label class="l" for="pC">المدينة</label><select id="pC"><option value="">اختر</option>${CITIES.map(c=>`<option ${p.city===c?'selected':''}>${c}</option>`).join('')}</select>
+  <label class="l" for="pP">الجوال (لا يظهر إلا بعد قبول التواصل)</label><input id="pP" dir="ltr" maxlength="20" value="${esc(p.phone||'')}">
+  <label class="l" for="pA">النبذة</label><textarea id="pA" maxlength="800" rows="5" placeholder="${inv?'مثال: رجل أعمال في قطاع الأغذية، أبحث عن شراكة بالمجهود والخبرة في مطاعم بالرياض، ويمكنني التمويل الجزئي.':'مثال: مطعم قائم في جدة منذ 2020، نبحث عن شريك يساعدنا في التوسع لفرع ثانٍ.'}">${esc(p.about||'')}</textarea>
+  ${inv?`<label class="l">ما الذي تبحث عنه؟</label>${pick('seeking',SEEK,p.seeking)}
+  <label class="l">القطاعات التي تهمك</label>${pick('sectors',SECTORS,p.sectors)}
+  <label class="l">المدن التي تهمك</label>${pick('cities',CITIES,p.cities)}
+  <label class="check" style="margin-top:14px"><input type="checkbox" id="pL" ${p.listed!==false?'checked':''}> اظهر نبذتي واهتماماتي لأصحاب الفرص ليعرضوا عليّ فرصهم (دون اسم جوالي أو بريدي)</label>`:''}
+  <div class="wnav"><a class="btn o" href="#home">رجوع</a><button class="btn p">حفظ</button></div></form></div>`;
+ document.querySelectorAll('[data-pick] button').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+ const got=n=>[...document.querySelectorAll(`[data-pick="${n}"] button.on`)].map(b=>b.dataset.v);
+ $('#pF').onsubmit=async e=>{e.preventDefault();
+  const row={full_name:$('#pN').value.trim(),org_name:$('#pO').value.trim()||null,city:$('#pC').value||null,phone:$('#pP').value.trim()||null,about:$('#pA').value.trim()||null};
+  if(inv){row.seeking=got('seeking');row.sectors=got('sectors');row.cities=got('cities');row.listed=$('#pL').checked}
+  const {error}=await sb.from('afandi_profiles').update(row).eq('id',S.user.id);if(error)return toast(msgOf(error));
+  await boot();toast('حُفظت نبذتك');location.hash='home'};
+}
+async function investorsPage(){
+ const [{data:I,error},{data:mine}]=await Promise.all([sb.rpc('afandi_investors'),sb.from('afandi_opps').select('id,title,status').eq('owner',S.user.id)]);
+ if(error)throw error;
+ const opps=(mine||[]).filter(o=>o.status==='published');
+ app.innerHTML=`<div class="wrap"><section class="phead"><h1>مستثمرون وشركاء</h1><p>مستثمرون كتبوا ما يبحثون عنه. اعرض فرصتك على من يناسبك، وتظهر بيانات التواصل بعد أن يبدي اهتمامه.</p></section>
+ <div class="cards" style="margin-top:18px">${(I||[]).length?I.map(v=>`<article class="card"><div class="ctop"><span class="ico gd">${IC.star}</span><div><div class="ctype">${esc(v.org||'مستثمر')}</div><div class="ccity">${esc(v.city||'')}</div></div></div><h4>${esc(v.name||'مستثمر')}</h4><p>${esc(v.about||'')}</p>
+  <div class="meta" style="flex-wrap:wrap;gap:6px">${tags(v.seeking)}</div>${(v.sectors||[]).length?`<small style="color:var(--mut);display:block;margin-top:8px">القطاعات: ${esc(v.sectors.join('، '))}</small>`:''}${(v.cities||[]).length?`<small style="color:var(--mut);display:block">المدن: ${esc(v.cities.join('، '))}</small>`:''}
+  <div class="cfoot"><button class="btn p s" data-pitch="${v.id}" data-pn="${esc(v.name||'')}">اعرض فرصتك</button></div></article>`).join(''):`<div style="grid-column:1/-1">${empty('لا يوجد مستثمرون كتبوا نبذتهم بعد','سيظهرون هنا عندما يكملون ملفاتهم.')}</div>`}</div></div>`;
+ document.querySelectorAll('[data-pitch]').forEach(b=>b.onclick=()=>{
+  if(!opps.length)return toast('انشر فرصتك أولاً، ثم اعرضها على المستثمرين');
+  openM(`<h3>اعرض فرصتك على ${esc(b.dataset.pn)}</h3><form id="ptF"><label class="l" for="ptO">الفرصة</label><select id="ptO">${opps.map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select>
+  <label class="l" for="ptM">رسالتك</label><textarea id="ptM" required minlength="5" maxlength="1000" placeholder="لماذا تناسبه فرصتك؟ وما الذي تحتاجه منه؟"></textarea>
+  <div class="wnav"><button class="btn o" type="button" data-close>إلغاء</button><button class="btn p">إرسال</button></div></form>`);
+  $('#ptF').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('afandi_pitches').insert({investor:b.dataset.pitch,opp_id:+$('#ptO').value,msg:$('#ptM').value.trim()});
+   if(error)return toast(/duplicate|unique/.test(error.message)?'سبق أن عرضت هذه الفرصة عليه':msgOf(error));closeModal();toast('أُرسل العرض، وستصلك بيانات التواصل إن أبدى اهتمامه');location.hash='pitches'}});
+}
+async function pitchesPage(){
+ const {data,error}=await sb.rpc('afandi_my_pitches');if(error)throw error;
+ const L=data||[],inv=S.role==='investor';
+ app.innerHTML=`<div class="wrap"><section class="phead"><h1>${inv?'عروض واردة من أصحاب الفرص':'عروضي على المستثمرين'}</h1><p>${inv?'أصحاب فرص رأوا نبذتك وعرضوا عليك فرصهم. أبدِ اهتمامك لتظهر بيانات التواصل للطرفين.':'تظهر بيانات تواصل المستثمر هنا عندما يبدي اهتمامه.'}</p></section>
+ <div class="list" style="margin-top:18px">${L.length?L.map(t=>`<div class="item"><span class="ico ${t.status==='مهتم'?'gd':''}">${IC.mail}</span><div class="main"><h4>${t.opp_id?`<a href="#opp-${t.opp_id}">${esc(t.opp_title||'فرصة')}</a>`:'فرصة'}</h4><p>${esc(t.msg)}</p>
+  <div class="meta"><span>${inv?'من':'إلى'}: ${esc(t.other_name||'')}${t.other_org?' — '+esc(t.other_org):''}</span><span class="badge ${t.status==='مهتم'?'gd':''}">${esc(t.status)}</span><span>${fmt(t.created_at)}</span></div>
+  ${t.other_about?`<p style="color:var(--mut);font-size:13.5px;margin-top:6px">${esc(t.other_about)}</p>`:''}<div id="ct${t.id}"></div></div>
+  ${inv&&t.status==='جديد'?`<div class="acts"><button class="btn p s" data-pt="${t.id}|مهتم">مهتم</button><button class="btn o s" data-pt="${t.id}|غير مهتم">غير مهتم</button></div>`:''}</div>`).join(''):empty(inv?'لا توجد عروض بعد':'لم تعرض فرصك على أحد بعد',inv?'أكمل نبذتك واهتماماتك من «ملفي» ليجدك أصحاب الفرص.':'<a class="btn p s" href="#investors" style="margin-top:10px">تصفح المستثمرين</a>')}</div></div>`;
+ for(const t of L.filter(x=>x.status==='مهتم')){const {data:c}=await sb.rpc('afandi_pitch_contact',{p_id:t.id});if(c){const el=$('#ct'+t.id);if(el)el.innerHTML=`<div class="badge v" style="margin-top:8px;display:inline-flex;gap:10px">${esc(c.name||'')} · <span dir="ltr">${esc(c.phone||'')}</span> · <span dir="ltr">${esc(c.email||'')}</span></div>`}}
+ document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=async()=>{const [id,st]=b.dataset.pt.split('|');const {error}=await sb.from('afandi_pitches').update({status:st}).eq('id',id);if(error)return toast(msgOf(error));toast(st==='مهتم'?'ظهرت بيانات التواصل للطرفين':'تم');pitchesPage()});
 }
 
 /* ===== المشرف ===== */
@@ -423,7 +479,7 @@ async function members(){
  const M=data||[];
  const RL={owner:'صاحب منشأة أو مشروع',investor:'مستثمر'};
  alay('members',`<section class="phead" style="padding-top:0"><h1>المسجلون</h1><p>كل من سجّل في الأفندي، وبيانات تواصله، وما نشره.</p></section>
- <div class="box" style="margin-top:16px"><div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>النوع</th><th>التواصل</th><th>المدينة</th><th>ما نشره</th><th>تاريخ التسجيل</th></tr></thead><tbody>${M.length?M.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.org?`<br><small style="color:var(--mut)">${esc(m.org)}</small>`:''}</td><td>${esc(RL[m.role]||m.role)}</td><td>${m.phone?`<a href="https://wa.me/${esc(String(m.phone).replace(/\D/g,'').replace(/^0/,'966'))}" target="_blank">${esc(m.phone)}</a><br>`:''}<small>${esc(m.email||'')}</small></td><td>${esc(m.city||'—')}</td><td>${m.opps.length?m.opps.map(o=>`<a href="#opp-${o.id}">${esc(o.title)}</a> <small style="color:var(--mut)">(${esc(TL(o.type))}${o.need?' · يبحث عن '+esc(o.need):''} · ${ST[o.status]?ST[o.status][0]:esc(o.status)})</small>`).join('<br>'):(m.inq?`${m.inq} طلب اهتمام`:'—')}</td><td>${fmt(m.at)}</td></tr>`).join(''):'<tr><td colspan="6">لا يوجد مسجلون بعد.</td></tr>'}</tbody></table></div></div>`);
+ <div class="box" style="margin-top:16px"><div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>النوع</th><th>التواصل</th><th>المدينة</th><th>ما نشره</th><th>تاريخ التسجيل</th></tr></thead><tbody>${M.length?M.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.org?`<br><small style="color:var(--mut)">${esc(m.org)}</small>`:''}${m.about?`<br><small>${esc(m.about)}</small>`:''}${(m.seeking||[]).length?`<br><small style="color:var(--goldT,#8a6a1f)">يبحث عن: ${esc(m.seeking.join('، '))}</small>`:''}</td><td>${esc(RL[m.role]||m.role)}</td><td>${m.phone?`<a href="https://wa.me/${esc(String(m.phone).replace(/\D/g,'').replace(/^0/,'966'))}" target="_blank">${esc(m.phone)}</a><br>`:''}<small>${esc(m.email||'')}</small></td><td>${esc(m.city||'—')}</td><td>${m.opps.length?m.opps.map(o=>`<a href="#opp-${o.id}">${esc(o.title)}</a> <small style="color:var(--mut)">(${esc(TL(o.type))}${o.need?' · يبحث عن '+esc(o.need):''} · ${ST[o.status]?ST[o.status][0]:esc(o.status)})</small>`).join('<br>'):(m.inq?`${m.inq} طلب اهتمام`:'—')}</td><td>${fmt(m.at)}</td></tr>`).join(''):'<tr><td colspan="6">لا يوجد مسجلون بعد.</td></tr>'}</tbody></table></div></div>`);
 }
 async function reports(){
  await counts();
@@ -494,12 +550,12 @@ function incEditModal(id){
 /* ===== التنقل ===== */
 const NAV={
  guest:[['home','الرئيسية','home'],['explore','اكتشف الفرص','search'],['rukn','ركن الأسر','home'],['incubator','الحاضنة','rocket'],['login','الدخول','login']],
- owner:[['home','لوحتي','building'],['my-opps','فرصي','list'],['inbox','الطلبات الواردة','mail'],['publish','أضف فرصة','plus'],['incubator','الحاضنة','rocket']],
- investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الحاضنة','rocket']],
+ owner:[['home','لوحتي','building'],['my-opps','فرصي','list'],['inbox','الطلبات الواردة','mail'],['investors','المستثمرون','star'],['publish','أضف فرصة','plus'],['incubator','الحاضنة','rocket']],
+ investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['pitches','عروض واردة','mail'],['profile','ملفي','list'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الحاضنة','rocket']],
  admin:[['home','نظرة عامة','grid'],['review','المراجعة','clock'],['members','المسجلون','building'],['incubation','الحاضنة','rocket'],['reports','البلاغات','flag'],['explore','السوق','search']],
  new:[['home','إكمال الملف','home'],['explore','اكتشف الفرص','search']]
 };
-const PAGES={guest:{home:landing},owner:{home:ownerHome,'my-opps':myOpps,inbox,publish},investor:{home:invHome,saved,requests},admin:{home:adminHome,review,members,reports,incubation},new:{home:completeProfile}};
+const PAGES={guest:{home:landing},owner:{home:ownerHome,'my-opps':myOpps,inbox,publish,investors:investorsPage,pitches:pitchesPage,profile:profilePage},investor:{home:invHome,saved,requests,pitches:pitchesPage,profile:profilePage},admin:{home:adminHome,review,members,reports,incubation},new:{home:completeProfile}};
 const LABEL={owner:'صاحب منشأة',investor:'مستثمر',admin:'إدارة الأفندي',new:'حساب جديد'};
 function chrome(h){
  const R=S.role,items=NAV[R];
@@ -507,10 +563,10 @@ function chrome(h){
  $('#bnav').innerHTML=items.map(([k,l,i])=>`<a href="#${k}" class="${h===k?'on':''}">${IC[i]}${l}</a>`).join('');
  $('#hright').innerHTML=R==='guest'?`<a class="btn w s" href="#login">دخول</a><a class="btn g s" href="#signup">حساب جديد</a>`:
   `<div class="uchip" id="uchip" tabindex="0"><span><b>${esc(myName())}</b><small>${LABEL[R]}</small></span><span class="av ${R==='new'?'investor':R}">${esc(myName()[0]||'')}</span>
-  <div class="umenu" id="umenu"><div style="padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px;color:var(--mut);direction:ltr;text-align:right">${esc(S.user.email)}</div>
+  <div class="umenu" id="umenu"><div style="padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px;color:var(--mut);direction:ltr;text-align:right">${esc(S.user.email)}</div>${S.role==='owner'||S.role==='investor'?`<a href="#profile">ملفي ونبذتي</a>`:''}${S.role==='owner'?`<a href="#pitches">عروضي على المستثمرين</a>`:''}
   <button data-act="apps">${IC.apps} منصات إتقان</button><button data-act="out" style="color:var(--bad)">${IC.out} تسجيل الخروج</button></div></div>`;
 }
-const ROLE_OF={'my-opps':'owner',inbox:'owner',publish:'owner',saved:'investor',requests:'investor',review:'admin',reports:'admin',incubation:'admin'};
+const ROLE_OF={investors:'owner',profile:'owner',pitches:'owner','my-opps':'owner',inbox:'owner',publish:'owner',saved:'investor',requests:'investor',review:'admin',reports:'admin',incubation:'admin'};
 async function route(){
  const h=location.hash.slice(1)||'home';
  chrome(h);closeModal();
