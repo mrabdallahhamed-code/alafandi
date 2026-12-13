@@ -36,10 +36,11 @@ const TYPES=[
  {k:'بيع وتخارج',i:'exit',d:'بيع شركة أو نشاط أو أصول'},
  {k:'شراكة',i:'hand',d:'شريك تشغيلي أو استراتيجي'},
  {k:'مشروع ناشئ',i:'rocket',d:'من الفكرة إلى التشغيل'},
- {k:'مشروع منزلي',i:'home',d:'ركن الأسر المنتجة'},
+ {k:'مشروع منزلي',l:'أسر منتجة ومستقلون',i:'home',d:'مشاريع الأسر المنتجة والمستقلين'},
  {k:'توسع',i:'building',d:'منشآت قائمة تبحث عن نمو'},
  {k:'مقدم خدمات',i:'tools',d:'محاسبة وقانون وتسويق'}
 ];
+const TL=t=>((TYPES.find(x=>x.k===t)||{}).l||t);
 const CITIES=['الرياض','جدة','مكة المكرمة','المدينة المنورة','الدمام','الخبر','الأحساء','الطائف','أبها','القصيم','تبوك','حائل','جازان','نجران','الباحة','الجوف','الحدود الشمالية'];
 const SECTORS=['الخدمات','التقنية','الصناعة','الأغذية','التجزئة','الخدمات المهنية','الصحة','التعليم','اللوجستيات','المقاولات','السياحة والضيافة','الزراعة','أخرى'];
 const STAGES=['فكرة / دراسة','تحت التأسيس','بدأ التشغيل','تشغيل قائم'];
@@ -87,10 +88,10 @@ async function pubOpps(){const {data,error}=await sb.from('afandi_opps').select(
 
 const card=o=>`<article class="card" data-go="opp-${o.id}" tabindex="0">
  ${S.role==='investor'?`<button class="fav ${S.fav.has(o.id)?'on':''}" data-fav="${o.id}" aria-label="المفضلة">${S.fav.has(o.id)?IC.heartF:IC.heart}</button>`:''}
- <div class="ctop"><span class="ico">${ic(o.type)}</span><div><div class="ctype">${esc(o.type)}</div><div class="ccity">${esc(o.city)} · ${esc(o.sector)}</div></div></div>
+ <div class="ctop"><span class="ico">${ic(o.type)}</span><div><div class="ctype">${esc(TL(o.type))}</div><div class="ccity">${esc(o.city)} · ${esc(o.sector)}</div></div></div>
  <h4>${esc(o.title)}</h4>${o.need?`<div class="needb">تبحث عن: ${esc(o.need)}</div>`:''}<p>${esc(o.summary)}</p>
  <div class="cfoot"><span class="badge">${esc(LF[o.lf]||'')}</span><span>${esc(o.stage)}</span></div></article>`;
-const mini=o=>`<div class="mini" data-go="opp-${o.id}"><span class="ico">${ic(o.type)}</span><span style="flex:1"><b>${esc(o.title)}</b><small>${esc(o.type)} · ${esc(o.city)}</small></span></div>`;
+const mini=o=>`<div class="mini" data-go="opp-${o.id}"><span class="ico">${ic(o.type)}</span><span style="flex:1"><b>${esc(o.title)}</b><small>${esc(TL(o.type))} · ${esc(o.city)}</small></span></div>`;
 
 /* ===== الواجهة العامة ===== */
 async function landing(){
@@ -103,7 +104,7 @@ async function landing(){
   <div class="panel"><h3>أحدث الفرص</h3>${p.length?p.slice(0,4).map(mini).join(''):'<p style="color:var(--mut);font-size:14px">كن أول من يعرض فرصته في الأفندي.</p>'}
    <a class="btn g" href="${S.role==='owner'?'#publish':'#signup'}" style="width:100%;margin-top:8px">اعرض شركتك أو مشروعك</a></div>
  </div></section>
- <section><div class="wrap tgrid">${TYPES.map(t=>`<button class="type" data-type="${esc(t.k)}"><span class="ico ${t.k==='مشروع منزلي'||t.k==='بيع وتخارج'?'gd':''}">${IC[t.i]}</span><b>${esc(t.k)}</b><small>${p.filter(o=>o.type===t.k).length} فرصة · ${esc(t.d)}</small></button>`).join('')}</div></section>
+ <section><div class="wrap tgrid">${TYPES.map(t=>`<button class="type" data-type="${esc(t.k)}"><span class="ico ${t.k==='مشروع منزلي'||t.k==='بيع وتخارج'?'gd':''}">${IC[t.i]}</span><b>${esc(t.l||t.k)}</b><small>${p.filter(o=>o.type===t.k).length} فرصة · ${esc(t.d)}</small></button>`).join('')}</div></section>
  ${p.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>أحدث الفرص</h2><p>فرص منشورة بعد مراجعة فريق المنصة.</p></div><a class="more" href="#explore">عرض كل الفرص ←</a></div><div class="cards">${p.slice(0,6).map(card).join('')}</div></div></section>`:''}
  <section class="band"><div class="wrap"><div class="sh"><div><h2>كيف يعمل الأفندي؟</h2><p>أربع خطوات واضحة، والقرار دائماً بيدك.</p></div></div>
   <div class="steps">
@@ -119,6 +120,8 @@ async function landing(){
 let F={q:'',type:'',city:'',sec:'',lf:'',sort:'new'};
 // ركن الأسر المنتجة: قسم داخل الأفندي
 async function ruknPage(){
+ // المستثمر لا يرى صفحة الركن (فيها دعوة لتسجيل مشروع)، بل يرى مشاريع الأسر ضمن الفرص
+ if(S.role==='investor'){F={q:'',type:'مشروع منزلي',city:'',sec:'',lf:'',sort:'new'};location.hash='explore';return}
  const all=await pubOpps();const fam=all.filter(o=>o.type==='مشروع منزلي');const prov=all.filter(o=>o.type==='مقدم خدمات');let nf='';
  const draw=()=>{const list=fam.filter(o=>!nf||o.need===nf);
  app.innerHTML=`<section class="rhero"><div class="wrap"><span class="rtag">${IC.home} ركن الأسر المنتجة</span><h1>مشروعك المنزلي يستحق أن يكبر</h1>
@@ -142,7 +145,7 @@ async function explore(){
  app.innerHTML=`<section class="phead"><div class="wrap"><h1>اكتشف الفرص</h1><p>ابحث بين الشركات والمشاريع وفرص الشراكة في المملكة.</p>
   <form class="hs" id="es">${IC.search}<input id="fQ" placeholder="ابحث باسم الفرصة أو النشاط أو المدينة..." value="${esc(F.q)}" aria-label="بحث"></form></div></section>
  <div class="wrap"><div class="fbar">
-  <div class="chips" id="chips"><button data-ft="" class="${!F.type?'on':''}">الكل</button>${TYPES.map(t=>`<button data-ft="${esc(t.k)}" class="${F.type===t.k?'on':''}">${esc(t.k)}</button>`).join('')}</div>
+  <div class="chips" id="chips"><button data-ft="" class="${!F.type?'on':''}">الكل</button>${TYPES.map(t=>`<button data-ft="${esc(t.k)}" class="${F.type===t.k?'on':''}">${esc(t.l||t.k)}</button>`).join('')}</div>
   <select id="fCity" aria-label="المدينة"><option value="">كل المدن</option>${CITIES.map(c=>`<option ${F.city===c?'selected':''}>${c}</option>`).join('')}</select>
   <select id="fSec" aria-label="القطاع"><option value="">كل القطاعات</option>${SECTORS.map(c=>`<option ${F.sec===c?'selected':''}>${c}</option>`).join('')}</select>
   <select id="fLf" aria-label="الشكل القانوني"><option value="">كل الأشكال القانونية</option>${LF.map((c,i)=>`<option value="${i}" ${F.lf===String(i)?'selected':''}>${c}</option>`).join('')}</select>
@@ -188,7 +191,7 @@ async function detail(id){
  const conv=IND.includes(o.lf)?(NOCONV.includes(o.type)?'':`<div class="unlock" style="margin-top:12px;padding:12px 14px;font-size:14px">يوافق المالك على تأسيس شركة عند دخول شريك أو مستثمر.</div>`):'';
  app.innerHTML=`<div class="wrap" style="padding-top:26px">
   <a href="${R==='admin'?'#review':'#explore'}" class="back">→ رجوع</a>
-  <div class="meta" style="margin:0"><span class="badge gd">${esc(o.type)}</span>${o.status!=='published'?`<span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span>`:''}</div>
+  <div class="meta" style="margin:0"><span class="badge gd">${esc(TL(o.type))}</span>${o.status!=='published'?`<span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span>`:''}</div>
   <h1 style="margin:10px 0 8px;font-size:clamp(24px,3.2vw,36px)">${esc(o.title)}</h1><p style="margin:0;color:var(--onbm);max-width:70ch">${esc(o.summary)}</p>
   ${o.status==='rejected'&&o.reject_note&&(own||R==='admin')?`<div class="note" style="margin-top:12px">سبب الرفض: ${esc(o.reject_note)}</div>`:''}
  <div class="dgrid"><div>
@@ -320,7 +323,7 @@ function publish(){
  const names=['نوع الفرصة','التفاصيل','البيانات المقيدة والإرسال'];
  let body='';
  if(W.step===1)body=`<h2 style="margin:0 0 4px">ما نوع فرصتك؟</h2><p style="color:var(--mut);margin:0 0 16px">اختر الأقرب لما تعرضه.</p>
-  <div class="opts">${TYPES.map(t=>`<button type="button" class="opt ${W.type===t.k?'on':''}" data-wt="${esc(t.k)}"><span class="ico">${IC[t.i]}</span><b>${esc(t.k)}</b></button>`).join('')}</div>
+  <div class="opts">${TYPES.map(t=>`<button type="button" class="opt ${W.type===t.k?'on':''}" data-wt="${esc(t.k)}"><span class="ico">${IC[t.i]}</span><b>${esc(t.l||t.k)}</b></button>`).join('')}</div>
   ${W.type==='مشروع منزلي'?`<label class="l">ماذا تحتاج أسرتك؟</label><div class="chips" style="margin-bottom:12px">${NEEDS.map(n=>`<button type="button" class="${W.need===n?'on':''}" data-wn="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
   <div class="g2"><div><label class="l" for="wS">القطاع</label><select id="wS">${SECTORS.map(x=>`<option ${W.sector===x?'selected':''}>${x}</option>`).join('')}</select></div>
   <div><label class="l" for="wC">المدينة</label><select id="wC">${CITIES.map(x=>`<option ${W.city===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
@@ -393,7 +396,7 @@ async function requests(){
 let CNT={p:0,r:0,i:0};
 async function counts(){const [a,b,c]=await Promise.all([sb.from('afandi_opps').select('id',{count:'exact',head:true}).eq('status','pending'),sb.from('afandi_reports').select('id',{count:'exact',head:true}).eq('status','open'),sb.from('afandi_incub').select('id',{count:'exact',head:true}).eq('status','pending')]);CNT={p:a.count||0,r:b.count||0,i:c.count||0}}
 const alay=(k,h)=>{app.innerHTML=`<div class="wrap alay"><aside class="aside"><div class="ttl">لوحة الإدارة</div>${[['home','نظرة عامة','grid',0],['review','مراجعة الفرص','clock',CNT.p],['members','المسجلون','building',0],['reports','البلاغات','flag',CNT.r],['incubation','الحاضنة','rocket',CNT.i],['explore','عرض السوق','search',0]].map(([h,l,i,n])=>`<a href="#${h}" class="${k===h?'on':''}">${IC[i]}${l}${n?`<span class="cnt">${n}</span>`:''}</a>`).join('')}</aside><div>${h}</div></div>`};
-const revItem=o=>`<div class="item"><span class="ico">${ic(o.type)}</span><div class="main"><h4><a href="#opp-${o.id}">${esc(o.title)}</a></h4><p>${esc(o.summary)}</p><div class="meta"><span class="badge gd">${esc(o.type)}</span><span class="badge">${esc(LF[o.lf])}</span>${needConv(o.lf,o.type)?'<span class="badge v">موافق على التحول لشركة</span>':''}<span>${esc(o.city)} · ${fmt(o.created_at)}</span></div></div><div class="acts"><button class="btn okb s" data-ok="${o.id}">${IC.check} اعتماد ونشر</button><button class="btn badb s" data-no="${o.id}">رفض</button></div></div>`;
+const revItem=o=>`<div class="item"><span class="ico">${ic(o.type)}</span><div class="main"><h4><a href="#opp-${o.id}">${esc(o.title)}</a></h4><p>${esc(o.summary)}</p><div class="meta"><span class="badge gd">${esc(TL(o.type))}</span><span class="badge">${esc(LF[o.lf])}</span>${needConv(o.lf,o.type)?'<span class="badge v">موافق على التحول لشركة</span>':''}<span>${esc(o.city)} · ${fmt(o.created_at)}</span></div></div><div class="acts"><button class="btn okb s" data-ok="${o.id}">${IC.check} اعتماد ونشر</button><button class="btn badb s" data-no="${o.id}">رفض</button></div></div>`;
 async function adminHome(){
  await counts();
  const [{data:pend},{count:pc},{count:ic2},{count:uc}]=await Promise.all([
@@ -420,7 +423,7 @@ async function members(){
  const M=data||[];
  const RL={owner:'صاحب منشأة أو مشروع',investor:'مستثمر'};
  alay('members',`<section class="phead" style="padding-top:0"><h1>المسجلون</h1><p>كل من سجّل في الأفندي، وبيانات تواصله، وما نشره.</p></section>
- <div class="box" style="margin-top:16px"><div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>النوع</th><th>التواصل</th><th>المدينة</th><th>ما نشره</th><th>تاريخ التسجيل</th></tr></thead><tbody>${M.length?M.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.org?`<br><small style="color:var(--mut)">${esc(m.org)}</small>`:''}</td><td>${esc(RL[m.role]||m.role)}</td><td>${m.phone?`<a href="https://wa.me/${esc(String(m.phone).replace(/\D/g,'').replace(/^0/,'966'))}" target="_blank">${esc(m.phone)}</a><br>`:''}<small>${esc(m.email||'')}</small></td><td>${esc(m.city||'—')}</td><td>${m.opps.length?m.opps.map(o=>`<a href="#opp-${o.id}">${esc(o.title)}</a> <small style="color:var(--mut)">(${esc(o.type)}${o.need?' · يبحث عن '+esc(o.need):''} · ${ST[o.status]?ST[o.status][0]:esc(o.status)})</small>`).join('<br>'):(m.inq?`${m.inq} طلب اهتمام`:'—')}</td><td>${fmt(m.at)}</td></tr>`).join(''):'<tr><td colspan="6">لا يوجد مسجلون بعد.</td></tr>'}</tbody></table></div></div>`);
+ <div class="box" style="margin-top:16px"><div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>النوع</th><th>التواصل</th><th>المدينة</th><th>ما نشره</th><th>تاريخ التسجيل</th></tr></thead><tbody>${M.length?M.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.org?`<br><small style="color:var(--mut)">${esc(m.org)}</small>`:''}</td><td>${esc(RL[m.role]||m.role)}</td><td>${m.phone?`<a href="https://wa.me/${esc(String(m.phone).replace(/\D/g,'').replace(/^0/,'966'))}" target="_blank">${esc(m.phone)}</a><br>`:''}<small>${esc(m.email||'')}</small></td><td>${esc(m.city||'—')}</td><td>${m.opps.length?m.opps.map(o=>`<a href="#opp-${o.id}">${esc(o.title)}</a> <small style="color:var(--mut)">(${esc(TL(o.type))}${o.need?' · يبحث عن '+esc(o.need):''} · ${ST[o.status]?ST[o.status][0]:esc(o.status)})</small>`).join('<br>'):(m.inq?`${m.inq} طلب اهتمام`:'—')}</td><td>${fmt(m.at)}</td></tr>`).join(''):'<tr><td colspan="6">لا يوجد مسجلون بعد.</td></tr>'}</tbody></table></div></div>`);
 }
 async function reports(){
  await counts();
@@ -492,7 +495,7 @@ function incEditModal(id){
 const NAV={
  guest:[['home','الرئيسية','home'],['explore','اكتشف الفرص','search'],['rukn','ركن الأسر','home'],['incubator','الحاضنة','rocket'],['login','الدخول','login']],
  owner:[['home','لوحتي','building'],['my-opps','فرصي','list'],['inbox','الطلبات الواردة','mail'],['publish','أضف فرصة','plus'],['incubator','الحاضنة','rocket']],
- investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['rukn','ركن الأسر','home'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الحاضنة','rocket']],
+ investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الحاضنة','rocket']],
  admin:[['home','نظرة عامة','grid'],['review','المراجعة','clock'],['members','المسجلون','building'],['incubation','الحاضنة','rocket'],['reports','البلاغات','flag'],['explore','السوق','search']],
  new:[['home','إكمال الملف','home'],['explore','اكتشف الفرص','search']]
 };
@@ -553,7 +556,7 @@ document.addEventListener('click',async e=>{
  if(x=T('[data-rhide]')){const [rid,oid]=x.dataset.rhide.split('|');await sb.from('afandi_opps').update({status:'paused'}).eq('id',oid);await sb.from('afandi_reports').update({status:'closed'}).eq('id',rid);toast('أُوقفت الفرصة وأُغلق البلاغ');route();return}
  if(x=T('[data-rdis]')){await sb.from('afandi_reports').update({status:'closed'}).eq('id',x.dataset.rdis);toast('أُغلق البلاغ');route();return}
  if(x=T('[data-go]')){location.hash=x.dataset.go;return}
- if(x=T('[data-type]')){if(x.dataset.type==='مشروع منزلي'){location.hash='rukn';return}F={q:'',type:x.dataset.type,city:'',sec:'',lf:'',sort:'new'};goExplore();return}
+ if(x=T('[data-type]')){if(x.dataset.type==='مشروع منزلي'&&S.role!=='investor'){location.hash='rukn';return}F={q:'',type:x.dataset.type,city:'',sec:'',lf:'',sort:'new'};goExplore();return}
  if(x=T('[data-city]')){F={q:'',type:'',city:x.dataset.city,sec:'',lf:'',sort:'new'};goExplore();return}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='hs'){e.preventDefault();F={q:$('#hq').value,type:'',city:'',sec:'',lf:'',sort:'new'};goExplore()}});
