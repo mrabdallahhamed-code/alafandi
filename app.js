@@ -293,8 +293,9 @@ const inqItem=(i,acts)=>`<div class="item"><span class="av investor">${esc((i.fr
 async function ownerHome(){
  const [mine,r]=await Promise.all([myOppsData(),recvData()]);
  app.innerHTML=`<div class="wrap">
- <div class="welcome"><span class="av owner">${esc(myName()[0]||'')}</span><div><h1>أهلاً ${esc(myName())}</h1><p>${esc(S.prof.org_name||'لوحة منشأتك')} — تابع فرصك ومن يهتم بها.</p></div>
-  <div class="acts"><a class="btn g" href="#publish">${IC.plus} أضف فرصة</a></div></div>
+ <section class="xtop" style="margin-top:26px"><div><span>${TODAY()}</span><h1>${GREET()}، ${esc(myName())}</h1><p>${esc(S.prof.org_name||'لوحة فرصك')} · تابع فرصك ومن يهتم بها</p></div>
+  <div class="xqa"><a class="btn g" href="#publish">${IC.plus} أضف فرصة</a><a class="btn w" href="#investors">المستثمرون</a></div></section>
+ <section class="xacts">${ACT(r.filter(i=>i.status==='جديد').length,'طلبات اهتمام جديدة تنتظر ردك','gd','#inbox')}${ACT(mine.filter(o=>o.status==='rejected').length,'فرص مرفوضة تحتاج تعديلاً','bad','#my-opps')}${ACT(mine.filter(o=>o.status==='pending').length,'فرص قيد مراجعة الإدارة','bl','#my-opps')}${ACT(S.prof&&S.prof.about?0:1,'اكتب نبذتك ليعرفك المستثمرون','or','#profile')}</section>
  <div class="stats">${stat('list','فرص منشورة',mine.filter(o=>o.status==='published').length)}${stat('eye','إجمالي المشاهدات',mine.reduce((a,o)=>a+o.views,0))}${stat('mail','طلبات جديدة',r.filter(i=>i.status==='جديد').length,1)}${stat('clock','بانتظار المراجعة',mine.filter(o=>o.status==='pending').length)}</div>
  <div class="two"><div class="box"><div class="sh" style="margin-bottom:14px"><h3 style="margin:0">أحدث طلبات الاهتمام</h3><a class="more" href="#inbox">عرض الكل ←</a></div>
   <div class="list">${r.length?r.slice(0,3).map(i=>inqItem(i,1)).join(''):'<p style="color:var(--mut)">لا توجد طلبات بعد.</p>'}</div></div>
@@ -376,8 +377,9 @@ async function myReqData(){const {data}=await sb.from('afandi_inquiries').select
 async function invHome(){
  const [p,rq]=await Promise.all([pubOpps(),myReqData()]);
  app.innerHTML=`<div class="wrap">
- <div class="welcome"><span class="av investor">${esc(myName()[0]||'')}</span><div><h1>أهلاً ${esc(myName())}</h1><p>أحدث الفرص في السوق وحالة طلباتك.</p></div><div class="acts"><a class="btn n" href="#explore">${IC.search} اكتشف الفرص</a></div></div>
+ <section class="xtop" style="margin-top:26px"><div><span>${TODAY()}</span><h1>${GREET()}، ${esc(myName())}</h1><p>أحدث الفرص في السوق وحالة طلباتك</p></div><div class="xqa"><a class="btn g" href="#explore">${IC.search} اكتشف الفرص</a><a class="btn w" href="#profile">ملفي ونبذتي</a></div></section>
  ${!(S.prof&&S.prof.about)?`<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--gold)"><div><b>أكمل نبذتك واكتب ما تبحث عنه</b><p style="margin:4px 0 0;color:var(--mut)">شراكة بالمال أو بالمجهود، أو شراء منشأة، أو دعم الأسر المنتجة. يراها أصحاب الفرص فيعرضون عليك ما يناسبك.</p></div><a class="btn p" href="#profile">اكتب نبذتك</a></div>`:''}
+ <section class="xacts">${ACT(rq.filter(i=>i.status==='مقبول للتواصل').length,'أصحاب فرص قبلوا تواصلك','ok','#requests')}${ACT(rq.filter(i=>i.status==='جديد'||i.status==='قيد التواصل').length,'طلبات أرسلتها بانتظار الرد','bl','#requests')}${ACT(S.fav.size,'فرص في مفضلتك','gd','#saved')}${ACT(p.filter(o=>new Date(o.created_at)>Date.now()-7*864e5).length,'فرص جديدة هذا الأسبوع','or','#explore')}</section>
  <div class="stats">${stat('star','فرص منشورة',p.length)}${stat('heart','في المفضلة',S.fav.size)}${stat('mail','طلبات أرسلتها',rq.length)}${stat('check','قُبل التواصل',rq.filter(i=>i.status==='مقبول للتواصل').length,1)}</div>
  ${rq.length?`<div class="sh"><div><h2>حالة طلباتك</h2></div><a class="more" href="#requests">عرض الكل ←</a></div><div class="list" style="margin-bottom:30px">${rq.slice(0,3).map(reqItem).join('')}</div>`:''}
  <div class="sh"><div><h2>أحدث الفرص</h2></div><a class="more" href="#explore">كل الفرص ←</a></div>
@@ -453,17 +455,35 @@ let CNT={p:0,r:0,i:0};
 async function counts(){const [a,b,c]=await Promise.all([sb.from('afandi_opps').select('id',{count:'exact',head:true}).eq('status','pending'),sb.from('afandi_reports').select('id',{count:'exact',head:true}).eq('status','open'),sb.from('afandi_incub').select('id',{count:'exact',head:true}).eq('status','pending')]);CNT={p:a.count||0,r:b.count||0,i:c.count||0}}
 const alay=(k,h)=>{app.innerHTML=`<div class="wrap alay"><aside class="aside"><div class="ttl">لوحة الإدارة</div>${[['home','نظرة عامة','grid',0],['review','مراجعة الفرص','clock',CNT.p],['members','المسجلون','building',0],['reports','البلاغات','flag',CNT.r],['incubation','الحاضنة','rocket',CNT.i],['explore','عرض السوق','search',0]].map(([h,l,i,n])=>`<a href="#${h}" class="${k===h?'on':''}">${IC[i]}${l}${n?`<span class="cnt">${n}</span>`:''}</a>`).join('')}</aside><div>${h}</div></div>`};
 const revItem=o=>`<div class="item"><span class="ico">${ic(o.type)}</span><div class="main"><h4><a href="#opp-${o.id}">${esc(o.title)}</a></h4><p>${esc(o.summary)}</p><div class="meta"><span class="badge gd">${esc(TL(o.type))}</span><span class="badge">${esc(LF[o.lf])}</span>${needConv(o.lf,o.type)?'<span class="badge v">موافق على التحول لشركة</span>':''}<span>${esc(o.city)} · ${fmt(o.created_at)}</span></div></div><div class="acts"><button class="btn okb s" data-ok="${o.id}">${IC.check} اعتماد ونشر</button><button class="btn badb s" data-no="${o.id}">رفض</button></div></div>`;
+const TODAY=()=>new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+const GREET=()=>new Date().getHours()<12?'صباح الخير':'مساء الخير';
+const AGO=d=>{const m=Math.round((Date.now()-new Date(d))/6e4);return m<60?`قبل ${Math.max(1,m)} د`:m<1440?`قبل ${Math.round(m/60)} س`:`قبل ${Math.round(m/1440)} يوم`};
+const ACT=(n,t,c,href)=>`<a class="xa ${c} ${n?'':'zero'}" href="${href}"><b>${n}</b><span>${t}</span></a>`;
 async function adminHome(){
  await counts();
- const [{data:pend},{count:pc},{count:ic2},{count:uc}]=await Promise.all([
-  sb.from('afandi_opps').select('*').eq('status','pending').order('created_at').limit(3),
-  sb.from('afandi_opps').select('id',{count:'exact',head:true}).eq('status','published'),
-  sb.from('afandi_inquiries').select('id',{count:'exact',head:true}),
-  sb.from('afandi_profiles').select('id',{count:'exact',head:true})]);
- alay('home',`<div class="welcome" style="padding-top:0"><span class="av admin">${IC.shield.replace('<svg','<svg width="28" height="28"')}</span><div><h1>لوحة الإدارة</h1><p>ما يحتاج قرارك اليوم.</p></div></div>
- <div class="stats">${stat('clock','فرص للمراجعة',CNT.p,1)}${stat('flag','بلاغات مفتوحة',CNT.r,1)}${stat('check','فرص منشورة',pc||0)}${stat('mail','طلبات اهتمام',ic2||0)}</div>
- <p style="color:var(--mut);margin-top:-8px"><a href="#members">المسجلون: ${uc||0} ←</a></p>
- <div class="sh"><h2 style="font-size:22px">بانتظار المراجعة</h2><a class="more" href="#review">الكل ←</a></div><div class="list">${(pend||[]).length?pend.map(revItem).join(''):empty('لا توجد فرص بانتظار المراجعة','كل شيء محدّث.')}</div>`);
+ const safe=q=>Promise.resolve(q).then(r=>r||{}).catch(()=>({}));
+ const [{data:opps},{data:inqs},{data:mem}]=await Promise.all([
+  safe(sb.from('afandi_opps').select('id,title,type,status,views,city,created_at').order('created_at',{ascending:false}).limit(500)),
+  safe(sb.from('afandi_inquiries').select('id,status,created_at,kind,opp:afandi_opps(id,title)').order('created_at',{ascending:false}).limit(300)),
+  safe(sb.rpc('afandi_admin_members'))]);
+ const O=opps||[],I=inqs||[],M=mem||[];
+ const pub=O.filter(o=>o.status==='published'),wk=Date.now()-7*864e5;
+ const newM=M.filter(m=>new Date(m.at)>wk).length,newI=I.filter(i=>new Date(i.created_at)>wk).length;
+ const stale=I.filter(i=>i.status==='جديد'&&new Date(i.created_at)<Date.now()-3*864e5);
+ const inv=M.filter(m=>m.role==='investor'||m.role==='both').length,own=M.filter(m=>m.role==='owner'||m.role==='both').length;
+ const byT=TYPES.map(t=>[t.l||t.k,O.filter(o=>o.type===t.k&&o.status==='published').length]).filter(x=>x[1]),tmax=Math.max(1,...byT.map(x=>x[1]));
+ const feed=[...O.slice(0,8).map(o=>({at:o.created_at,t:'فرصة جديدة',d:o.title,h:'#opp-'+o.id,b:ST[o.status]})),...I.slice(0,8).map(i=>({at:i.created_at,t:'طلب اهتمام',d:i.opp&&i.opp.title,h:i.opp?'#opp-'+i.opp.id:'#review',b:[i.status,INQ[i.status]||'']})),...M.slice().sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,6).map(m=>({at:m.at,t:'تسجيل عضو',d:m.name+(m.org?' · '+m.org:''),h:'#members',b:null}))].sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,9);
+ const todo=CNT.p+CNT.r+CNT.i+stale.length;
+ alay('home',`<section class="xtop"><div><span>${TODAY()}</span><h1>${GREET()}، ${esc(myName().split(' ')[0])}</h1><p>${todo?`لديك <b>${todo}</b> ${todo===1?'أمر يحتاج':'أمور تحتاج'} قرارك`:'لا شيء معلّق الآن، السوق يعمل بسلاسة'}</p></div>
+  <div class="xqa"><a class="btn g" href="#review">مراجعة الفرص</a><a class="btn w" href="#members">المسجلون</a></div></section>
+ <section class="xacts">${ACT(CNT.p,'فرص تنتظر المراجعة قبل النشر','gd','#review')}${ACT(CNT.r,'بلاغات مفتوحة على فرص','bad','#reports')}${ACT(CNT.i,'طلبات احتضان قيد التقييم','bl','#incubation')}${ACT(stale.length,'طلبات اهتمام لم يرد عليها أصحابها منذ 3 أيام','or','#members')}</section>
+ <section class="xk"><div class="xkk lead"><small>فرص منشورة</small><b>${pub.length}</b><span>${pub.reduce((a,o)=>a+(o.views||0),0).toLocaleString('en')} مشاهدة إجمالية</span></div>
+  <div class="xkk"><small>الأعضاء</small><b>${M.length}</b><span>${own} صاحب فرصة · ${inv} مستثمر</span></div>
+  <div class="xkk"><small>طلبات الاهتمام</small><b>${I.length}</b><span>${I.filter(i=>i.status==='مقبول للتواصل').length} قُبل للتواصل</span></div>
+  <div class="xkk"><small>هذا الأسبوع</small><b>+${newM}</b><span>عضو جديد · ${newI} طلب اهتمام</span></div></section>
+ <div class="xtwo"><section class="box"><div class="sh" style="margin:0 0 12px"><h3 style="margin:0">الفرص المنشورة حسب النوع</h3><a class="more" href="#explore">السوق ←</a></div>
+   ${byT.length?`<div class="xbars">${byT.sort((a,b)=>b[1]-a[1]).map(([l,n])=>`<div><span>${esc(l)}</span><i><em style="width:${n/tmax*100}%"></em></i><b>${n}</b></div>`).join('')}</div>`:empty('لا فرص منشورة بعد')}</section>
+  <section class="box"><h3 style="margin:0 0 8px">آخر النشاط</h3>${feed.length?`<ul class="xfeed">${feed.map(f=>`<li><a href="${f.h}"><b>${f.t}</b>${f.b?` <span class="badge ${f.b[1]}">${esc(f.b[0])}</span>`:''}<span>${esc(f.d||'')}</span></a><small>${AGO(f.at)}</small></li>`).join('')}</ul>`:empty('لا يوجد نشاط بعد')}</section></div>`);
 }
 async function review(){
  await counts();
@@ -476,10 +496,26 @@ async function members(){
  await counts();
  const {data,error}=await sb.rpc('afandi_admin_members');
  if(error)throw error;
- const M=data||[];
- const RL={owner:'صاحب منشأة أو مشروع',investor:'مستثمر',both:'صاحب فرصة ومستثمر'};
- alay('members',`<section class="phead" style="padding-top:0"><h1>المسجلون</h1><p>كل من سجّل في الأفندي، وبيانات تواصله، وما نشره.</p></section>
- <div class="box" style="margin-top:16px"><div style="overflow-x:auto"><table><thead><tr><th>الاسم</th><th>النوع</th><th>التواصل</th><th>المدينة</th><th>ما نشره</th><th>تاريخ التسجيل</th></tr></thead><tbody>${M.length?M.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.org?`<br><small style="color:var(--mut)">${esc(m.org)}</small>`:''}${m.about?`<br><small>${esc(m.about)}</small>`:''}${(m.seeking||[]).length?`<br><small style="color:var(--goldT,#8a6a1f)">يبحث عن: ${esc(m.seeking.join('، '))}</small>`:''}</td><td>${esc(RL[m.role]||m.role)}</td><td>${m.phone?`<a href="https://wa.me/${esc(String(m.phone).replace(/\D/g,'').replace(/^0/,'966'))}" target="_blank">${esc(m.phone)}</a><br>`:''}<small>${esc(m.email||'')}</small></td><td>${esc(m.city||'—')}</td><td>${m.opps.length?m.opps.map(o=>`<a href="#opp-${o.id}">${esc(o.title)}</a> <small style="color:var(--mut)">(${esc(TL(o.type))}${o.need?' · يبحث عن '+esc(o.need):''} · ${ST[o.status]?ST[o.status][0]:esc(o.status)})</small>`).join('<br>'):(m.inq?`${m.inq} طلب اهتمام`:'—')}</td><td>${fmt(m.at)}</td></tr>`).join(''):'<tr><td colspan="6">لا يوجد مسجلون بعد.</td></tr>'}</tbody></table></div></div>`);
+ const M=(data||[]).slice().sort((a,b)=>new Date(b.at)-new Date(a.at));
+ const RL={owner:'صاحب فرصة',investor:'مستثمر',both:'صاحب فرصة ومستثمر'};
+ let f='all',q='';
+ const wa=p=>{const d=String(p||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0(?=5)/,'966');return d?`https://wa.me/${d}`:''};
+ const draw=()=>{const t=q.trim();let r=f==='all'?M:M.filter(m=>m.role===f||(f!=='both'&&m.role==='both'));
+  if(t)r=r.filter(m=>[m.name,m.org,m.city,m.phone,m.email,m.about,...(m.opps||[]).map(o=>o.title)].some(v=>String(v||'').includes(t)));
+  $('#mlist').innerHTML=r.length?r.map(m=>`<div class="xr">
+   <div class="xr-id"><span class="av ${m.role==='investor'?'investor':'owner'}">${esc((m.name||'؟').trim()[0]||'؟')}</span><div><b>${esc(m.name||'—')}</b><small>${esc(RL[m.role]||m.role)}${m.org?' · '+esc(m.org):''}${m.city?' · '+esc(m.city):''}</small></div></div>
+   <div class="xr-ab">${m.about?`<p>${esc(m.about)}</p>`:'<p class="mut">لم يكتب نبذة</p>'}${(m.seeking||[]).length?`<div class="xr-tags">${m.seeking.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div>
+   <div class="xr-op">${(m.opps||[]).length?m.opps.slice(0,3).map(o=>`<a href="#opp-${o.id}">${esc(o.title)} <span class="badge ${ST[o.status]?ST[o.status][1]:''}">${ST[o.status]?ST[o.status][0]:esc(o.status)}</span></a>`).join('')+(m.opps.length>3?`<small>و${m.opps.length-3} غيرها</small>`:''):`<small class="mut">${m.inq?m.inq+' طلب اهتمام أرسله':'لم ينشر فرصاً'}</small>`}</div>
+   <div class="xr-ct">${m.phone?`<a href="tel:${esc(m.phone)}" dir="ltr">${esc(m.phone)}</a><a href="${wa(m.phone)}" target="_blank" rel="noopener">واتساب</a>`:''}${m.email?`<a href="mailto:${esc(m.email)}">بريد</a>`:''}<small>سجّل ${fmt(m.at)}</small></div></div>`).join(''):empty(t?'لا نتائج لهذا البحث':'لا يوجد أعضاء في هذا التصنيف');};
+ const n=k=>k==='all'?M.length:M.filter(m=>m.role===k||(k!=='both'&&m.role==='both')).length;
+ alay('members',`<section class="phead" style="padding-top:0"><h1>المسجلون</h1><p>كل من سجّل في الأفندي، وما يبحث عنه، وما نشره، وطرق التواصل معه.</p></section>
+ <section class="xk" style="margin-top:14px"><div class="xkk lead"><small>إجمالي الأعضاء</small><b>${M.length}</b><span>${M.filter(m=>new Date(m.at)>Date.now()-7*864e5).length} هذا الأسبوع</span></div><div class="xkk"><small>أصحاب فرص</small><b>${n('owner')}</b><span>${M.filter(m=>(m.opps||[]).length).length} نشروا فرصاً</span></div><div class="xkk"><small>مستثمرون</small><b>${n('investor')}</b><span>${M.filter(m=>(m.role==='investor'||m.role==='both')&&m.about).length} كتبوا ما يبحثون عنه</span></div><div class="xkk"><small>بدون نبذة</small><b>${M.filter(m=>!m.about).length}</b><span>يستحقون تذكيراً</span></div></section>
+ <div class="xbar"><input id="mq" type="search" placeholder="ابحث بالاسم أو المنشأة أو المدينة أو الجوال أو عنوان الفرصة"></div>
+ <div class="tabs xtabs">${[['all','الكل'],['owner','أصحاب الفرص'],['investor','المستثمرون'],['both','الدوران معاً']].map(([k,l])=>`<button data-mf="${k}" class="${f===k?'on':''}">${l} <span>${n(k)}</span></button>`).join('')}</div>
+ <div class="xrs" id="mlist"></div>`);
+ draw();
+ $('#mq').oninput=e=>{q=e.target.value;draw()};
+ app.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{f=b.dataset.mf;app.querySelectorAll('[data-mf]').forEach(x=>x.classList.toggle('on',x===b));draw()});
 }
 async function reports(){
  await counts();
@@ -559,8 +595,9 @@ const PAGES={guest:{home:landing},owner:{home:ownerHome,'my-opps':myOpps,inbox,p
 const LABEL={owner:'صاحب منشأة',investor:'مستثمر',admin:'إدارة الأفندي',new:'حساب جديد'};
 function chrome(h){
  const R=S.role,items=NAV[R];
+ document.body.classList.toggle('in',R!=='guest');document.body.dataset.role=R;
  $('#links').innerHTML=R==='admin'?'':items.filter(x=>x[0]!=='login').map(([k,l])=>`<a href="#${k}" class="${h===k?'on':''}">${l}</a>`).join('');
- $('#bnav').innerHTML=items.map(([k,l,i])=>`<a href="#${k}" class="${h===k?'on':''}">${IC[i]}${l}</a>`).join('');
+ $('#bnav').innerHTML=(R==='guest'?items:items.filter(x=>!['incubator','profile','pitches','investors'].includes(x[0])).slice(0,5)).map(([k,l,i])=>`<a href="#${k}" class="${h===k?'on':''}">${IC[i]}${l}</a>`).join('');
  $('#hright').innerHTML=R==='guest'?`<a class="btn w s" href="#login">دخول</a><a class="btn g s" href="#signup">حساب جديد</a>`:
   `<div class="uchip" id="uchip" tabindex="0"><span><b>${esc(myName())}</b><small>${LABEL[R]}</small></span><span class="av ${R==='new'?'investor':R}">${esc(myName()[0]||'')}</span>
   <div class="umenu" id="umenu"><div style="padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px;color:var(--mut);direction:ltr;text-align:right">${esc(S.user.email)}</div>${S.prof&&(S.prof.roles||[]).length>1?`<button data-mode="${S.role==='owner'?'investor':'owner'}">⇄ التبديل إلى ${S.role==='owner'?'مستثمر':'صاحب فرصة'}</button>`:''}${S.prof&&(S.prof.roles||[]).length===1&&(S.role==='owner'||S.role==='investor')?`<button data-addrole="${S.role==='owner'?'investor':'owner'}">+ ${S.role==='owner'?'أضف دور مستثمر':'أضف دور صاحب فرصة'}</button>`:''}${S.role==='owner'||S.role==='investor'?`<a href="#profile">ملفي ونبذتي</a>`:''}${S.role==='owner'?`<a href="#pitches">عروضي على المستثمرين</a>`:''}
