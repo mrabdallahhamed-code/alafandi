@@ -682,3 +682,23 @@ document.addEventListener('input',function(e){clean(e.target)},true);
 document.addEventListener('paste',function(e){var t=e.target;if(t&&t.type==='email')setTimeout(function(){clean(t)},0)},true);
 document.addEventListener('submit',function(e){e.target.querySelectorAll&&e.target.querySelectorAll('input[type=email]').forEach(clean)},true);
 })();
+
+/* ---------- التثبيت كتطبيق ---------- */
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;showInstall();});
+addEventListener('appinstalled',()=>{deferredInstall=null;$('#inst')?.remove();toast('تم تثبيت الأفندي على جهازك');});
+function showInstall(){
+ if(isStandalone()||$('#inst'))return;
+ try{if(Date.now()-(+localStorage.getItem('instHide')||0)<7*864e5)return}catch(e){}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+ if(!deferredInstall&&!ios)return;
+ const d=document.createElement('div');d.id='inst';
+ d.innerHTML=`<img src="/assets/icon-192.png" alt=""><div><b>ثبّت الأفندي على جوالك</b><span>${ios?'اضغط زر المشاركة <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> ثم «إضافة إلى الشاشة الرئيسية»':'يفتح أسرع، بملء الشاشة، وتصلك الإشعارات'}</span></div>${ios?'':'<button type="button" data-inst="go">تثبيت</button>'}<button type="button" data-inst="x" aria-label="إغلاق" class="x">✕</button>`;
+ document.body.appendChild(d);
+ d.onclick=async e=>{const b=e.target.closest('[data-inst]');if(!b)return;
+  if(b.dataset.inst==='go'&&deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice.catch(()=>{});deferredInstall=null;}
+  try{localStorage.setItem('instHide',Date.now())}catch(e){} d.remove();};
+}
+setTimeout(showInstall,4000);
