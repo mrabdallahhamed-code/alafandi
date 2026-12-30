@@ -588,7 +588,7 @@ const NAV={
  guest:[['home','الرئيسية','home'],['explore','اكتشف الفرص','search'],['rukn','ركن الأسر','home'],['incubator','الحاضنة','rocket'],['login','الدخول','login']],
  owner:[['home','لوحتي','building'],['my-opps','فرصي','list'],['inbox','الطلبات الواردة','mail'],['investors','المستثمرون','star'],['publish','أضف فرصة','plus'],['incubator','الحاضنة','rocket']],
  investor:[['home','لوحتي','star'],['explore','اكتشف الفرص','search'],['pitches','عروض واردة','mail'],['profile','ملفي','list'],['saved','المفضلة','heart'],['requests','طلباتي','mail'],['incubator','الحاضنة','rocket']],
- admin:[['home','نظرة عامة','grid'],['review','المراجعة','clock'],['members','المسجلون','building'],['incubation','الحاضنة','rocket'],['reports','البلاغات','flag'],['explore','السوق','search']],
+ admin:[['home','لوحة الإدارة','grid'],['review','المراجعة','clock'],['members','المسجلون','building'],['incubation','الحاضنة','rocket'],['reports','البلاغات','flag'],['explore','السوق','search']],
  new:[['home','إكمال الملف','home'],['explore','اكتشف الفرص','search']]
 };
 const PAGES={guest:{home:landing},owner:{home:ownerHome,'my-opps':myOpps,inbox,publish,investors:investorsPage,pitches:pitchesPage,profile:profilePage},investor:{home:invHome,saved,requests,pitches:pitchesPage,profile:profilePage},admin:{home:adminHome,review,members,reports,incubation},new:{home:completeProfile}};
@@ -596,7 +596,7 @@ const LABEL={owner:'صاحب منشأة',investor:'مستثمر',admin:'إدار
 function chrome(h){
  const R=S.role,items=NAV[R];
  document.body.classList.toggle('in',R!=='guest');document.body.dataset.role=R;
- $('#links').innerHTML=R==='admin'?'':items.filter(x=>x[0]!=='login').map(([k,l])=>`<a href="#${k}" class="${h===k?'on':''}">${l}</a>`).join('');
+ $('#links').innerHTML=items.filter(x=>x[0]!=='login').map(([k,l])=>`<a href="#${k}" class="${h===k?'on':''}">${l}</a>`).join('');
  $('#bnav').innerHTML=(R==='guest'?items:items.filter(x=>!['incubator','profile','pitches','investors'].includes(x[0])).slice(0,5)).map(([k,l,i])=>`<a href="#${k}" class="${h===k?'on':''}">${IC[i]}${l}</a>`).join('');
  $('#hright').innerHTML=R==='guest'?`<a class="btn w s" href="#login">دخول</a><a class="btn g s" href="#signup">حساب جديد</a>`:
   `<div class="uchip" id="uchip" tabindex="0"><span><b>${esc(myName())}</b><small>${LABEL[R]}</small></span><span class="av ${R==='new'?'investor':R}">${esc(myName()[0]||'')}</span>
