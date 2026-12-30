@@ -597,7 +597,16 @@ function chrome(h){
  const R=S.role,items=NAV[R];
  document.body.classList.toggle('in',R!=='guest');document.body.dataset.role=R;
  $('#links').innerHTML=items.filter(x=>x[0]!=='login').map(([k,l])=>`<a href="#${k}" class="${h===k?'on':''}">${l}</a>`).join('');
- $('#bnav').innerHTML=(R==='guest'?items:items.filter(x=>!['incubator','profile','pitches','investors'].includes(x[0])).slice(0,5)).map(([k,l,i])=>`<a href="#${k}" class="${h===k?'on':''}">${IC[i]}${l}</a>`).join('');
+ {const pri={admin:['home','review','members','explore'],owner:['home','my-opps','inbox','publish'],investor:['home','explore','requests','saved'],guest:['home','explore','rukn','incubator'],new:['home','explore']}[R]||items.map(x=>x[0]);
+ const main=pri.map(k=>items.find(x=>x[0]===k)).filter(Boolean),rest=items.filter(x=>!pri.includes(x[0]));
+ const cnt=k=>R==='admin'?({review:CNT.p,reports:CNT.r,incubation:CNT.i}[k]||0):0;
+ const restOn=rest.some(x=>x[0]===h);
+ $('#bnav').innerHTML=main.map(([k,l,i])=>`<a href="#${k}" class="${h===k?'on':''}">${IC[i]}${l}${cnt(k)?`<em>${cnt(k)}</em>`:''}</a>`).join('')
+  +(rest.length?`<button type="button" id="bmore" class="${restOn?'on':''}">${IC.grid}المزيد${rest.some(x=>cnt(x[0]))?'<em></em>':''}</button>`:'');
+ let sh=$('#bsheet'); if(!sh){sh=document.createElement('div');sh.id='bsheet';document.body.appendChild(sh);}
+ sh.className='';sh.innerHTML=`<div class="bs-in"><div class="bs-h"><b>المزيد</b><button type="button" data-bsx aria-label="إغلاق">✕</button></div>${rest.map(([k,l,i])=>`<a href="#${k}" class="${h===k?'on':''}">${IC[i]}<span>${l}</span>${cnt(k)?`<em>${cnt(k)}</em>`:''}</a>`).join('')}</div>`;
+ const bm=$('#bmore'); if(bm) bm.onclick=()=>sh.classList.add('on');
+ sh.onclick=e=>{ if(e.target===sh||e.target.closest('[data-bsx]')||e.target.closest('a')) sh.classList.remove('on'); };}
  $('#hright').innerHTML=R==='guest'?`<a class="btn w s" href="#login">دخول</a><a class="btn g s" href="#signup">حساب جديد</a>`:
   `<div class="uchip" id="uchip" tabindex="0"><span><b>${esc(myName())}</b><small>${LABEL[R]}</small></span><span class="av ${R==='new'?'investor':R}">${esc(myName()[0]||'')}</span>
   <div class="umenu" id="umenu"><div style="padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px;color:var(--mut);direction:ltr;text-align:right">${esc(S.user.email)}</div>${S.prof&&(S.prof.roles||[]).length>1?`<button data-mode="${S.role==='owner'?'investor':'owner'}">⇄ التبديل إلى ${S.role==='owner'?'مستثمر':'صاحب فرصة'}</button>`:''}${S.prof&&(S.prof.roles||[]).length===1&&(S.role==='owner'||S.role==='investor')?`<button data-addrole="${S.role==='owner'?'investor':'owner'}">+ ${S.role==='owner'?'أضف دور مستثمر':'أضف دور صاحب فرصة'}</button>`:''}${S.role==='owner'||S.role==='investor'?`<a href="#profile">ملفي ونبذتي</a>`:''}${S.role==='owner'?`<a href="#pitches">عروضي على المستثمرين</a>`:''}

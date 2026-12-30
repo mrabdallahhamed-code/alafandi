@@ -241,3 +241,26 @@ body.in main{padding-bottom:30px}
  .xkk{padding:13px}.xkk b{font-size:21px}.xr{grid-template-columns:1fr;gap:10px}.xbars div{grid-template-columns:96px 1fr 28px}}
 .xtop .btn.w{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
 @media(max-width:900px){body.in main{padding-bottom:96px}}
+/* الشريط السفلي + ورقة المزيد */
+.bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;padding:8px 0;color:var(--mut);min-height:58px;background:none;border:0;cursor:pointer;position:relative}
+.bnav button.on{color:var(--blue);font-weight:600}.bnav button svg{width:22px;height:22px}
+.bnav a{position:relative}
+.bnav em{position:absolute;top:5px;inset-inline-start:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--gold);color:#fff;font-style:normal;font-size:10.5px;font-weight:700;line-height:17px;text-align:center}
+.bnav button em:empty{min-width:9px;width:9px;height:9px;padding:0;top:9px}
+#bsheet{position:fixed;inset:0;z-index:60;background:rgba(5,20,45,.45);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
+#bsheet.on{opacity:1;pointer-events:auto}
+#bsheet .bs-in{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:8px 14px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s}
+#bsheet.on .bs-in{transform:none}
+.bs-h{display:flex;justify-content:space-between;align-items:center;padding:10px 6px 8px}
+.bs-h b{font-size:17px}.bs-h button{background:var(--soft);border:0;width:34px;height:34px;border-radius:50%;cursor:pointer}
+#bsheet a{display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:12px;font-size:15px}
+#bsheet a:hover,#bsheet a.on{background:var(--bsoft);color:var(--blue)}
+#bsheet a svg{width:22px;height:22px;color:var(--blue)}
+#bsheet a span{flex:1}#bsheet a em{font-style:normal;background:var(--gold);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}
+@media(min-width:901px){#bsheet{display:none}}
+@media(max-width:620px){
+ .fbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .fbar>*{width:100%!important;min-width:0!important}
+ .fbar .chips,.fbar input,.fbar .search,.fbar>div:first-child{grid-column:1/-1}
+}
+@media(max-width:620px){.fbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.fbar .chips::-webkit-scrollbar{display:none}.fbar .chips button{flex:none}}
