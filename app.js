@@ -219,7 +219,7 @@ function inqModal(o){
  <div class="wnav"><button class="btn o" type="button" data-close>إلغاء</button><button class="btn p" type="submit">إرسال الطلب</button></div></form>`;
  $('#modal').classList.add('on');$('#iM').focus();
  $('#inqF').onsubmit=async e=>{e.preventDefault();const b=e.submitter;busy(b,1);
-  const {error}=await sb.from('afandi_inquiries').insert({opp_id:o.id,role_label:$('#iR').value,kind:$('#iK').value,msg:$('#iM').value.trim()});busy(b,0);
+  const {data:_n,error}=await sb.from('afandi_inquiries').insert({opp_id:o.id,role_label:$('#iR').value,kind:$('#iK').value,msg:$('#iM').value.trim()}).select('id').single();busy(b,0);if(!error&&_n)pushEv('inq_new',_n.id);
   if(error)return toast(msgOf(error));
   closeModal();toast('أُرسل طلب الاهتمام إلى صاحب الفرصة');detail(o.id)};
 }
@@ -228,7 +228,7 @@ function repModal(o){
  <form id="repF"><label class="l" for="rR">سبب البلاغ</label><textarea id="rR" required minlength="5" maxlength="500"></textarea>
  <div class="wnav"><button class="btn o" type="button" data-close>إلغاء</button><button class="btn badb" type="submit">إرسال البلاغ</button></div></form>`;
  $('#modal').classList.add('on');
- $('#repF').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('afandi_reports').insert({opp_id:o.id,reason:$('#rR').value.trim()});if(error)return toast(msgOf(error));closeModal();toast('وصل البلاغ إلى فريق المراجعة')};
+ $('#repF').onsubmit=async e=>{e.preventDefault();const {data:_n,error}=await sb.from('afandi_reports').insert({opp_id:o.id,reason:$('#rR').value.trim()}).select('id').single();if(error)return toast(msgOf(error));if(_n)pushEv('report_new',_n.id);closeModal();toast('وصل البلاغ إلى فريق المراجعة')};
 }
 const closeModal=()=>$('#modal').classList.remove('on');
 
@@ -295,7 +295,7 @@ async function ownerHome(){
  app.innerHTML=`<div class="wrap">
  <section class="xtop" style="margin-top:26px"><div><span>${TODAY()}</span><h1>${GREET()}، ${esc(myName())}</h1><p>${esc(S.prof.org_name||'لوحة فرصك')} · تابع فرصك ومن يهتم بها</p></div>
   <div class="xqa"><a class="btn g" href="#publish">${IC.plus} أضف فرصة</a><a class="btn w" href="#investors">المستثمرون</a></div></section>
- <section class="xacts">${ACT(r.filter(i=>i.status==='جديد').length,'طلبات اهتمام جديدة تنتظر ردك','gd','#inbox')}${ACT(mine.filter(o=>o.status==='rejected').length,'فرص مرفوضة تحتاج تعديلاً','bad','#my-opps')}${ACT(mine.filter(o=>o.status==='pending').length,'فرص قيد مراجعة الإدارة','bl','#my-opps')}${ACT(S.prof&&S.prof.about?0:1,'اكتب نبذتك ليعرفك المستثمرون','or','#profile')}</section>
+ ${await pushCard()}<section class="xacts">${ACT(r.filter(i=>i.status==='جديد').length,'طلبات اهتمام جديدة تنتظر ردك','gd','#inbox')}${ACT(mine.filter(o=>o.status==='rejected').length,'فرص مرفوضة تحتاج تعديلاً','bad','#my-opps')}${ACT(mine.filter(o=>o.status==='pending').length,'فرص قيد مراجعة الإدارة','bl','#my-opps')}${ACT(S.prof&&S.prof.about?0:1,'اكتب نبذتك ليعرفك المستثمرون','or','#profile')}</section>
  <div class="stats">${stat('list','فرص منشورة',mine.filter(o=>o.status==='published').length)}${stat('eye','إجمالي المشاهدات',mine.reduce((a,o)=>a+o.views,0))}${stat('mail','طلبات جديدة',r.filter(i=>i.status==='جديد').length,1)}${stat('clock','بانتظار المراجعة',mine.filter(o=>o.status==='pending').length)}</div>
  <div class="two"><div class="box"><div class="sh" style="margin-bottom:14px"><h3 style="margin:0">أحدث طلبات الاهتمام</h3><a class="more" href="#inbox">عرض الكل ←</a></div>
   <div class="list">${r.length?r.slice(0,3).map(i=>inqItem(i,1)).join(''):'<p style="color:var(--mut)">لا توجد طلبات بعد.</p>'}</div></div>
@@ -368,6 +368,7 @@ function publish(){
   if(!error){const r=await sb.from('afandi_opp_private').upsert({opp_id:id,info:W.info.trim()||null,contact:W.contact.trim()||null});error=r.error}
   busy(b,0);
   if(error)return toast(msgOf(error));
+  pushEv('opp_submit',id);
   W=W0();toast('أُرسلت الفرصة للمراجعة، وستظهر بعد اعتمادها');location.hash='my-opps'};
 }
 
@@ -379,7 +380,7 @@ async function invHome(){
  app.innerHTML=`<div class="wrap">
  <section class="xtop" style="margin-top:26px"><div><span>${TODAY()}</span><h1>${GREET()}، ${esc(myName())}</h1><p>أحدث الفرص في السوق وحالة طلباتك</p></div><div class="xqa"><a class="btn g" href="#explore">${IC.search} اكتشف الفرص</a><a class="btn w" href="#profile">ملفي ونبذتي</a></div></section>
  ${!(S.prof&&S.prof.about)?`<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--gold)"><div><b>أكمل نبذتك واكتب ما تبحث عنه</b><p style="margin:4px 0 0;color:var(--mut)">شراكة بالمال أو بالمجهود، أو شراء منشأة، أو دعم الأسر المنتجة. يراها أصحاب الفرص فيعرضون عليك ما يناسبك.</p></div><a class="btn p" href="#profile">اكتب نبذتك</a></div>`:''}
- <section class="xacts">${ACT(rq.filter(i=>i.status==='مقبول للتواصل').length,'أصحاب فرص قبلوا تواصلك','ok','#requests')}${ACT(rq.filter(i=>i.status==='جديد'||i.status==='قيد التواصل').length,'طلبات أرسلتها بانتظار الرد','bl','#requests')}${ACT(S.fav.size,'فرص في مفضلتك','gd','#saved')}${ACT(p.filter(o=>new Date(o.created_at)>Date.now()-7*864e5).length,'فرص جديدة هذا الأسبوع','or','#explore')}</section>
+ ${await pushCard()}<section class="xacts">${ACT(rq.filter(i=>i.status==='مقبول للتواصل').length,'أصحاب فرص قبلوا تواصلك','ok','#requests')}${ACT(rq.filter(i=>i.status==='جديد'||i.status==='قيد التواصل').length,'طلبات أرسلتها بانتظار الرد','bl','#requests')}${ACT(S.fav.size,'فرص في مفضلتك','gd','#saved')}${ACT(p.filter(o=>new Date(o.created_at)>Date.now()-7*864e5).length,'فرص جديدة هذا الأسبوع','or','#explore')}</section>
  <div class="stats">${stat('star','فرص منشورة',p.length)}${stat('heart','في المفضلة',S.fav.size)}${stat('mail','طلبات أرسلتها',rq.length)}${stat('check','قُبل التواصل',rq.filter(i=>i.status==='مقبول للتواصل').length,1)}</div>
  ${rq.length?`<div class="sh"><div><h2>حالة طلباتك</h2></div><a class="more" href="#requests">عرض الكل ←</a></div><div class="list" style="margin-bottom:30px">${rq.slice(0,3).map(reqItem).join('')}</div>`:''}
  <div class="sh"><div><h2>أحدث الفرص</h2></div><a class="more" href="#explore">كل الفرص ←</a></div>
@@ -435,7 +436,7 @@ async function investorsPage(){
   openM(`<h3>اعرض فرصتك على ${esc(b.dataset.pn)}</h3><form id="ptF"><label class="l" for="ptO">الفرصة</label><select id="ptO">${opps.map(o=>`<option value="${o.id}">${esc(o.title)}</option>`).join('')}</select>
   <label class="l" for="ptM">رسالتك</label><textarea id="ptM" required minlength="5" maxlength="1000" placeholder="لماذا تناسبه فرصتك؟ وما الذي تحتاجه منه؟"></textarea>
   <div class="wnav"><button class="btn o" type="button" data-close>إلغاء</button><button class="btn p">إرسال</button></div></form>`);
-  $('#ptF').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('afandi_pitches').insert({investor:b.dataset.pitch,opp_id:+$('#ptO').value,msg:$('#ptM').value.trim()});
+  $('#ptF').onsubmit=async e=>{e.preventDefault();const {data:_n,error}=await sb.from('afandi_pitches').insert({investor:b.dataset.pitch,opp_id:+$('#ptO').value,msg:$('#ptM').value.trim()}).select('id').single();if(!error&&_n)pushEv('pitch_new',_n.id);
    if(error)return toast(/duplicate|unique/.test(error.message)?'سبق أن عرضت هذه الفرصة عليه':msgOf(error));closeModal();toast('أُرسل العرض، وستصلك بيانات التواصل إن أبدى اهتمامه');location.hash='pitches'}});
 }
 async function pitchesPage(){
@@ -476,7 +477,7 @@ async function adminHome(){
  const todo=CNT.p+CNT.r+CNT.i+stale.length;
  alay('home',`<section class="xtop"><div><span>${TODAY()}</span><h1>${GREET()}، ${esc(myName().split(' ')[0])}</h1><p>${todo?`لديك <b>${todo}</b> ${todo===1?'أمر يحتاج':'أمور تحتاج'} قرارك`:'لا شيء معلّق الآن، السوق يعمل بسلاسة'}</p></div>
   <div class="xqa"><a class="btn g" href="#review">مراجعة الفرص</a><a class="btn w" href="#members">المسجلون</a></div></section>
- <section class="xacts">${ACT(CNT.p,'فرص تنتظر المراجعة قبل النشر','gd','#review')}${ACT(CNT.r,'بلاغات مفتوحة على فرص','bad','#reports')}${ACT(CNT.i,'طلبات احتضان قيد التقييم','bl','#incubation')}${ACT(stale.length,'طلبات اهتمام لم يرد عليها أصحابها منذ 3 أيام','or','#members')}</section>
+ ${await pushCard()}<section class="xacts">${ACT(CNT.p,'فرص تنتظر المراجعة قبل النشر','gd','#review')}${ACT(CNT.r,'بلاغات مفتوحة على فرص','bad','#reports')}${ACT(CNT.i,'طلبات احتضان قيد التقييم','bl','#incubation')}${ACT(stale.length,'طلبات اهتمام لم يرد عليها أصحابها منذ 3 أيام','or','#members')}</section>
  <section class="xk"><div class="xkk lead"><small>فرص منشورة</small><b>${pub.length}</b><span>${pub.reduce((a,o)=>a+(o.views||0),0).toLocaleString('en')} مشاهدة إجمالية</span></div>
   <div class="xkk"><small>الأعضاء</small><b>${M.length}</b><span>${own} صاحب فرصة · ${inv} مستثمر</span></div>
   <div class="xkk"><small>طلبات الاهتمام</small><b>${I.length}</b><span>${I.filter(i=>i.status==='مقبول للتواصل').length} قُبل للتواصل</span></div>
@@ -527,7 +528,7 @@ async function reports(){
 function rejectModal(id){
  $('#mbox').innerHTML=`<h3>رفض الفرصة</h3><form id="rjF"><label class="l" for="rjN">السبب (يظهر لصاحب الفرصة)</label><textarea id="rjN" required maxlength="500"></textarea><div class="wnav"><button class="btn o" type="button" data-close>إلغاء</button><button class="btn badb" type="submit">رفض</button></div></form>`;
  $('#modal').classList.add('on');
- $('#rjF').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('afandi_opps').update({status:'rejected',reject_note:$('#rjN').value.trim()}).eq('id',id);if(error)return toast(msgOf(error));closeModal();toast('رُفضت الفرصة');route()};
+ $('#rjF').onsubmit=async e=>{e.preventDefault();const {error}=await sb.from('afandi_opps').update({status:'rejected',reject_note:$('#rjN').value.trim()}).eq('id',id);if(error)return toast(msgOf(error));pushEv('opp_review',id);closeModal();toast('رُفضت الفرصة');route()};
 }
 
 
@@ -563,7 +564,7 @@ function applyModal(){
  $('#modal').classList.add('on');$('#aN').focus();
  const tg=()=>{const on=IND.includes(+$('#aL').value);$('#aCw').style.display=on?'flex':'none';$('#aC').required=on};$('#aL').onchange=tg;tg();
  $('#apF').onsubmit=async e=>{e.preventDefault();const b=e.submitter;busy(b,1);
-  const {error}=await sb.from('afandi_incub').insert({name:$('#aN').value.trim(),sector:$('#aS').value,stage:$('#aG').value,lf:+$('#aL').value,conv:$('#aC').checked,need:$('#aD').value.trim()});busy(b,0);
+  const {data:_n,error}=await sb.from('afandi_incub').insert({name:$('#aN').value.trim(),sector:$('#aS').value,stage:$('#aG').value,lf:+$('#aL').value,conv:$('#aC').checked,need:$('#aD').value.trim()}).select('id').single();busy(b,0);if(!error&&_n)pushEv('incub_new',_n.id);
   if(error)return toast(msgOf(error));closeModal();toast('وصل طلبك إلى فريق الحاضنة');if(location.hash==='#incubator')route();else location.hash='incubator'};
 }
 async function incubation(){
@@ -610,7 +611,7 @@ function chrome(h){
  $('#hright').innerHTML=R==='guest'?`<a class="btn w s" href="#login">دخول</a><a class="btn g s" href="#signup">حساب جديد</a>`:
   `<div class="uchip" id="uchip" tabindex="0"><span><b>${esc(myName())}</b><small>${LABEL[R]}</small></span><span class="av ${R==='new'?'investor':R}">${esc(myName()[0]||'')}</span>
   <div class="umenu" id="umenu"><div style="padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px;color:var(--mut);direction:ltr;text-align:right">${esc(S.user.email)}</div>${S.prof&&(S.prof.roles||[]).length>1?`<button data-mode="${S.role==='owner'?'investor':'owner'}">⇄ التبديل إلى ${S.role==='owner'?'مستثمر':'صاحب فرصة'}</button>`:''}${S.prof&&(S.prof.roles||[]).length===1&&(S.role==='owner'||S.role==='investor')?`<button data-addrole="${S.role==='owner'?'investor':'owner'}">+ ${S.role==='owner'?'أضف دور مستثمر':'أضف دور صاحب فرصة'}</button>`:''}${S.role==='owner'||S.role==='investor'?`<a href="#profile">ملفي ونبذتي</a>`:''}${S.role==='owner'?`<a href="#pitches">عروضي على المستثمرين</a>`:''}
-  <button data-act="apps">${IC.apps} منصات إتقان</button><button data-act="out" style="color:var(--bad)">${IC.out} تسجيل الخروج</button></div></div>`;
+  <a href="#notify">الإشعارات</a><button data-act="apps">${IC.apps} منصات إتقان</button><button data-act="out" style="color:var(--bad)">${IC.out} تسجيل الخروج</button></div></div>`;
 }
 const ROLE_OF={investors:'owner',profile:'owner',pitches:'owner','my-opps':'owner',inbox:'owner',publish:'owner',saved:'investor',requests:'investor',review:'admin',reports:'admin',incubation:'admin'};
 async function route(){
@@ -623,6 +624,7 @@ async function route(){
   else if(h==='incubator')await incubator();
   else if(h==='rukn')await ruknPage();
   else if(h==='incubator-jovia')await incubator('جوفيا');
+  else if(h==='notify'&&R!=='guest')await notifyPage();
   else if(['login','signup','forgot','reset'].includes(h))authPage(h);
   else if(PAGES[R][h])await PAGES[R][h]();
   else if(ROLE_OF[h]&&R==='guest')authPage('login');
@@ -653,11 +655,11 @@ document.addEventListener('click',async e=>{
  if(x=T('[data-iedit]')){incEditModal(+x.dataset.iedit);return}
  if(x=T('[data-edit]')){startEdit(+x.dataset.edit);return}
  if(x=T('[data-st]')){const [id,st]=x.dataset.st.split('|');const {error}=await sb.from('afandi_opps').update({status:st}).eq('id',id);if(error)return toast(msgOf(error));toast({paused:'أُوقفت الفرصة مؤقتاً',published:'أُعيد نشر الفرصة',closed:'أُغلقت الفرصة'}[st]);route();return}
- if(x=T('[data-ist]')){const [id,st]=x.dataset.ist.split('|');const {error}=await sb.from('afandi_inquiries').update({status:st}).eq('id',id);if(error)return toast(msgOf(error));toast(st==='مقبول للتواصل'?'قُبل التواصل — تظهر الآن بياناتك المقيدة للمهتم':'سُجّل اعتذارك');route();return}
- if(x=T('[data-ok]')){const {error}=await sb.from('afandi_opps').update({status:'published',reject_note:null}).eq('id',x.dataset.ok);if(error)return toast(msgOf(error));toast('اعتُمدت الفرصة ونُشرت');route();return}
+ if(x=T('[data-ist]')){const [id,st]=x.dataset.ist.split('|');const {error}=await sb.from('afandi_inquiries').update({status:st}).eq('id',id);if(error)return toast(msgOf(error));pushEv('inq_status',+id);toast(st==='مقبول للتواصل'?'قُبل التواصل — تظهر الآن بياناتك المقيدة للمهتم':'سُجّل اعتذارك');route();return}
+ if(x=T('[data-ok]')){const {error}=await sb.from('afandi_opps').update({status:'published',reject_note:null}).eq('id',x.dataset.ok);if(error)return toast(msgOf(error));pushEv('opp_review',+x.dataset.ok);toast('اعتُمدت الفرصة ونُشرت');route();return}
  if(x=T('[data-no]')){rejectModal(x.dataset.no);return}
- if(x=T('[data-hide]')){const {error}=await sb.from('afandi_opps').update({status:'paused'}).eq('id',x.dataset.hide);if(error)return toast(msgOf(error));toast('أُوقفت الفرصة');route();return}
- if(x=T('[data-rhide]')){const [rid,oid]=x.dataset.rhide.split('|');await sb.from('afandi_opps').update({status:'paused'}).eq('id',oid);await sb.from('afandi_reports').update({status:'closed'}).eq('id',rid);toast('أُوقفت الفرصة وأُغلق البلاغ');route();return}
+ if(x=T('[data-hide]')){const {error}=await sb.from('afandi_opps').update({status:'paused'}).eq('id',x.dataset.hide);if(error)return toast(msgOf(error));if(S.role==='admin')pushEv('opp_review',+x.dataset.hide);toast('أُوقفت الفرصة');route();return}
+ if(x=T('[data-rhide]')){const [rid,oid]=x.dataset.rhide.split('|');await sb.from('afandi_opps').update({status:'paused'}).eq('id',oid);pushEv('opp_review',+oid);await sb.from('afandi_reports').update({status:'closed'}).eq('id',rid);toast('أُوقفت الفرصة وأُغلق البلاغ');route();return}
  if(x=T('[data-rdis]')){await sb.from('afandi_reports').update({status:'closed'}).eq('id',x.dataset.rdis);toast('أُغلق البلاغ');route();return}
  if(x=T('[data-go]')){location.hash=x.dataset.go;return}
  if(x=T('[data-type]')){if(x.dataset.type==='مشروع منزلي'&&S.role!=='investor'){location.hash='rukn';return}F={q:'',type:x.dataset.type,city:'',sec:'',lf:'',sort:'new'};goExplore();return}
@@ -702,3 +704,44 @@ function showInstall(){
   try{localStorage.setItem('instHide',Date.now())}catch(e){} d.remove();};
 }
 setTimeout(showInstall,4000);
+
+/* ---------- إشعارات الجوال ---------- */
+const pushEv=(action,id)=>{try{sb.functions.invoke('afandi-push',{body:{action,id}}).catch(()=>{})}catch(e){}};
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+async function pushState(){
+ if(!pushOK())return /iphone|ipad|ipod/i.test(navigator.userAgent)&&!isStandalone()?'ios-install':'unsupported';
+ if(Notification.permission==='denied')return 'denied';
+ const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();return sub?'on':'off';
+}
+async function enablePush(){
+ const {data,error}=await sb.functions.invoke('afandi-push',{body:{action:'key'}});
+ if(error||!data?.key)throw new Error('خدمة الإشعارات غير متاحة الآن');
+ const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('لم يُسمح بالإشعارات من الجهاز');
+ const reg=await navigator.serviceWorker.ready;
+ const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(data.key)});
+ const j=sub.toJSON();
+ const {error:e2}=await sb.from('afandi_push').upsert({user_id:S.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:navigator.userAgent.slice(0,200)},{onConflict:'endpoint'});
+ if(e2)throw e2;
+}
+async function disablePush(){const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await sb.from('afandi_push').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}
+const PUSHWHY={owner:'طلبات الاهتمام الجديدة بفرصك، واعتماد فرصك أو ملاحظات الإدارة عليها',investor:'قبول أصحاب الفرص لتواصلك، والعروض التي تُرسل إليك',admin:'الفرص الجديدة للمراجعة، والبلاغات، وطلبات الاحتضان'};
+async function pushCard(full){
+ if(S.role==='guest'||S.role==='new')return '';
+ const st=await Promise.race([pushState(),new Promise(r=>setTimeout(()=>r('unsupported'),1500))]).catch(()=>'unsupported');
+ if(st==='unsupported')return full?`<div class="box"><p style="margin:0;color:var(--mut)">هذا المتصفح لا يدعم إشعارات الجوال.</p></div>`:'';
+ if(!full&&(st==='on'||(()=>{try{return localStorage.getItem('pushHide')==='1'}catch(e){return false}})()))return '';
+ const why=PUSHWHY[S.role]||'';
+ const msg={on:`الإشعارات مفعّلة على هذا الجهاز. يصلك فوراً: ${why}.`,off:`فعّل الإشعارات ليصلك على جوالك فوراً: ${why}.`,denied:'الإشعارات محظورة من إعدادات المتصفح لهذا الموقع. اسمح بها من الإعدادات ثم أعد المحاولة.','ios-install':'على الآيفون: ثبّت الأفندي أولاً من زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، ثم افتحه من الأيقونة وفعّل الإشعارات.'}[st];
+ const btn=st==='off'?`<button class="btn g s" data-push="on">تفعيل الإشعارات</button>${full?'':'<button class="btn o s" data-push="later">لاحقاً</button>'}`:st==='on'?`<button class="btn o s" data-push="test">إشعار تجريبي</button><button class="btn o s" data-push="off">إيقاف</button>`:'';
+ return `<div class="pcard"><span class="ico gd">${IC.mail}</span><div><b>إشعارات الجوال</b><p>${msg}</p></div>${btn?`<div class="pc-b">${btn}</div>`:''}</div>`;
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-push]');if(!b)return;const a=b.dataset.push;
+ if(a==='later'){try{localStorage.setItem('pushHide','1')}catch(_){}b.closest('.pcard')?.remove();toast('يمكنك تفعيلها لاحقاً من «الإشعارات» في قائمة حسابك');return}
+ b.disabled=true;
+ try{if(a==='on'){await enablePush();toast('فُعّلت الإشعارات ✅');pushEv('test');}
+  else if(a==='off'){await disablePush();toast('أُوقفت الإشعارات على هذا الجهاز')}
+  else if(a==='test'){const {data}=await sb.functions.invoke('afandi-push',{body:{action:'test'}});toast(data?.sent?'أُرسل إشعار تجريبي، تحقق من جوالك':'لم يصل الإشعار، فعّل الإشعارات من جديد')}
+  route();}catch(err){toast(err.message||'تعذّر تنفيذ الطلب');b.disabled=false}
+});
+async function notifyPage(){app.innerHTML=`<div class="wrap"><section class="phead"><h1>الإشعارات</h1><p>تحكّم في تنبيهات هذا الجهاز.</p></section>${await pushCard(true)}</div>`}
